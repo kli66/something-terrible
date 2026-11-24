@@ -11,6 +11,7 @@ line per active change, not the source of truth.
 ## Tracks
 
 - Image DMS drop-in — (landed) Start DMS only when `XDG_CURRENT_DESKTOP=niri`; preserve Plasma sessions.
+- `docs/changes/archive/2026-11-24-pin-niri-git/` — (landed) niri nightly from `yalter/niri-git`, pinned to one build.
 - `docs/changes/archive/2026-11-01-grok-bot-signed-channel/` — (landed) Grok Bot from the vendor's signed yum repo, keyed by a committed key hash.
 - `docs/changes/archive/2026-10-31-add-dux-files/` — (landed) Dux Files (`dfiles`) installed and resident; desktop defaults stay user-owned.
 - `docs/changes/archive/2026-10-23-grok-bot-drift-tripwire/` — (landed) Fail the Grok Bot build when the stable channel outruns the pin.
@@ -37,6 +38,7 @@ flowchart TD
     grok_bot_drift_tripwire["grok-bot-drift-tripwire (landed)"]
     grok_bot_signed_channel["grok-bot-signed-channel (landed)"]
     pin_base_image["pin-base-image (landed)"]
+    pin_niri_git["pin-niri-git (landed)"]
     split_scripts_module["split-scripts-module (landed)"]
     add_grok_bot --> grok_bot_drift_tripwire
     add_grok_bot --> grok_bot_signed_channel

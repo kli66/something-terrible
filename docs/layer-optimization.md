@@ -1,6 +1,6 @@
 ---
 persistence: frozen
-self_hash: 635d742c9dc37518
+self_hash: cab85815bcd813bd
 ---
 # Layer optimization
 
@@ -109,3 +109,14 @@ digest, so the reviewed version stays readable while the digest remains an audit
 The cost section C did not weigh is now explicit: **base updates arrive only at a deliberate bump**,
 not on every build. Bumping is the review point (read the Fedora 44 notes, update the tag and digest
 in `recipes/recipe.yml`, run the test); rechunk still bounds the bump's re-pull.
+
+## Update 2026-11-24 — niri nightly pinned in dnf.yml
+
+`niri` moved from Fedora's stable package (26.04) to the `yalter/niri-git` nightly, installed as the
+exact NEVR `niri-0.0.git.3100.886f4294-1.fc44` in `dnf.yml`. This is section B's churn rationale
+applied inside the dnf module rather than a vendored script module: the dnf layer re-executes only
+when the recipe changes, and the pin decides which nightly it installs. A bare `niri` cannot serve as
+the pin, because the nightly EVR sorts below Fedora's `26.04`; only the exact NEVR keeps dnf on the
+nightly. `tests/check-niri-pin.sh` also fails when the pin's `.fcNN` suffix no longer matches the
+pinned base release, so a base bump surfaces with the pin bump instead of producing a mismatched
+image.

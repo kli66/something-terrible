@@ -138,7 +138,7 @@ A [BlueBuild](https://blue-build.org/) recipe that builds a personal, signed Fed
 
 - **Building is done by CI, not locally.** Every push (except `**.md`-only changes) triggers `.github/workflows/build.yml`, which delegates the entire build to the `blue-build/github-action`. Pushing is the build.
 - **Local image build** (only if BlueBuild CLI is installed): `bluebuild build ./recipes/recipe.yml`. Most edits are validated faster by reading the schema and running the tests below.
-- **Tests** are plain bash assertions that grep the recipe YAML — they verify *intent* (a package/snippet is present and ordered correctly), not a built image. Run the whole suite (14 files):
+- **Tests** are plain bash assertions that grep the recipe YAML — they verify *intent* (a package/snippet is present and ordered correctly), not a built image. Run the whole suite (15 files):
   ```bash
   for t in tests/check-*.sh; do bash "$t"; done
   ```
@@ -151,7 +151,7 @@ A [BlueBuild](https://blue-build.org/) recipe that builds a personal, signed Fed
 
 Each `recipes/module-recipes/*.yml` is one BlueBuild module:
 
-- **`dnf.yml`** — RPMs from Fedora, RPMFusion (`nonfree`), and COPR (`scottames/ghostty`, `avengemedia/dms`, whose coprdep `avengemedia/danklinux` supplies the rest of the Dux stack: `quickshell-git`, `danksearch`, `dankcalendar-git`, `dms-greeter`, `dux-files`). `group-install` pulls `@multimedia` + `@development-tools`. The `exclude` list (e.g. `alacritty`, `waybar`, `fuzzel`) actively *removes* packages. This is the canonical place for repo-available packages.
+- **`dnf.yml`** — RPMs from Fedora, RPMFusion (`nonfree`), and COPR (`scottames/ghostty`, `avengemedia/dms`, whose coprdep `avengemedia/danklinux` supplies the rest of the Dux stack: `quickshell-git`, `danksearch`, `dankcalendar-git`, `dms-greeter`, `dux-files`). `niri` is the `yalter/niri-git` nightly, pinned by exact NEVR because its git EVR sorts below Fedora's stable niri; `tests/check-niri-pin.sh` guards the pin. `group-install` pulls `@multimedia` + `@development-tools`. The `exclude` list (e.g. `alacritty`, `waybar`, `fuzzel`) actively *removes* packages. This is the canonical place for repo-available packages.
 - **Vendored app modules** — escape hatch for software **not** in any repo, one `script` module per vendor so a bump or trust-anchor review touches one file and invalidates one layer. Each runs `set -oue pipefail`, cleans temp files, leaves temporarily-enabled repos disabled, and ends with `dnf5 clean all`:
   - **Pinned GitHub release RPMs** — `bettbox.yml`, `cc-switch.yml`, `chipmunk.yml`, each with a version/date annotation next to the URL because the layers cache and only change on a deliberate bump; `tests/check-{bettbox,cc-switch,chipmunk}-install.sh`.
   - **Bitwarden** (`bitwarden.yml`) — vendor redirect to the current stable RPM, carrying no checksum, so TLS to `bitwarden.com` is the only anchor; `tests/check-bitwarden-install.sh`. Its `Last validated` annotation is refreshed when the redirect is re-checked.

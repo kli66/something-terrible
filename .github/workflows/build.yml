@@ -25,6 +25,18 @@ jobs:
           # !! Add your recipes here
           - recipe.yml
     steps:
+      # ubuntu-latest is Ubuntu 26.04, whose sudo-rs ignores `sudo -E`. The
+      # BlueBuild action runs `sudo -E bluebuild build` when rechunk is on, so
+      # without this drop-in the CLI loses the registry, push, and signing
+      # inputs and only produces localhost tags (the job still exits 0).
+      # sudo-rs does honor env_keep.
+      - name: Preserve BlueBuild environment through sudo
+        run: |
+          echo 'Defaults env_keep += "BB_* GH_TOKEN GH_PR_EVENT_NUMBER COSIGN_PRIVATE_KEY COSIGN_PUBLIC_KEY RUST_LOG_STYLE CLICOLOR_FORCE"' \
+            | sudo tee /etc/sudoers.d/90-bluebuild-env >/dev/null
+          sudo chmod 0440 /etc/sudoers.d/90-bluebuild-env
+          sudo visudo -cf /etc/sudoers.d/90-bluebuild-env
+
       # the build is fully handled by the reusable github action
       - name: Build Custom Image
         uses: blue-build/github-action@v1.13

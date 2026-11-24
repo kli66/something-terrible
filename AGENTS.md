@@ -138,6 +138,7 @@ A [BlueBuild](https://blue-build.org/) recipe that builds a personal, signed Fed
 
 - **Building is done by CI, not locally.** Every push (except `**.md`-only changes) triggers `.github/workflows/build.yml`, which delegates the entire build to the `blue-build/github-action`. Pushing is the build.
 - **Local image build** (only if BlueBuild CLI is installed): `bluebuild build ./recipes/recipe.yml`. Most edits are validated faster by reading the schema and running the tests below.
+- **CI publishes only if the build environment survives `sudo`.** `ubuntu-latest` is Ubuntu 26.04, whose `sudo-rs` ignores `sudo -E`; the action uses that form when `rechunk: true`. The workflow installs a sudoers `env_keep` drop-in for the `BB_*`, token, and cosign variables. Without it the job still exits 0, builds `localhost` tags, and publishes nothing.
 - **Tests** are plain bash assertions that grep the recipe YAML — they verify *intent* (a package/snippet is present and ordered correctly), not a built image. Run the whole suite (15 files):
   ```bash
   for t in tests/check-*.sh; do bash "$t"; done

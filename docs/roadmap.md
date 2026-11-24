@@ -11,6 +11,7 @@ line per active change, not the source of truth.
 ## Tracks
 
 - Image DMS drop-in — (landed) Start DMS only when `XDG_CURRENT_DESKTOP=niri`; preserve Plasma sessions.
+- CI publish fix — (landed) Preserve the BlueBuild build environment through Ubuntu 26.04's `sudo-rs`.
 - `docs/changes/archive/2026-11-24-pin-niri-git/` — (landed) niri nightly from `yalter/niri-git`, pinned to one build.
 - `docs/changes/archive/2026-11-01-grok-bot-signed-channel/` — (landed) Grok Bot from the vendor's signed yum repo, keyed by a committed key hash.
 - `docs/changes/archive/2026-10-31-add-dux-files/` — (landed) Dux Files (`dfiles`) installed and resident; desktop defaults stay user-owned.

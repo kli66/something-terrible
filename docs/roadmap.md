@@ -23,6 +23,7 @@ line per active change, not the source of truth.
 - `docs/changes/archive/2026-11-09-add-cjk-font-defaults/` — (landed) Image-wide CJK font defaults for host and Flatpak.
 - `docs/changes/archive/2026-10-22-add-proton-pass/` — (landed) Proton Pass desktop app and CLI from Proton's official channel.
 - Screenshot tooling — (landed) `grim` from the Fedora repo added to `dnf.yml`; no new config or service.
+- zstd sync — (landed) Upgrade `zstd` after `dnf.yml` so its CLI matches `libzstd`; Homebrew's `tar --zstd` extraction fails on a mismatch.
 
 - **Image feature work** lands as `docs/changes/<name>/` folders; landed ones move to
   `docs/changes/archive/<date>-<name>/` (landing owns that move).

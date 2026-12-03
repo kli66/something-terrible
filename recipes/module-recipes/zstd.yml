@@ -1,0 +1,22 @@
+modules:
+  - type: script
+    snippets:
+      - |
+        set -oue pipefail
+
+        # Fedora 44 updates currently ships libzstd 1.6.0, but the pinned base
+        # image's zstd CLI is 1.5.7. The CLI requires an exact libzstd match
+        # and refuses to run otherwise, which breaks `tar --zstd` — Homebrew's
+        # installer extracts its tarball with that. The dnf module upgrades
+        # libzstd as a dependency of libzstd-devel but leaves the
+        # already-installed zstd package alone, so sync the two here.
+        #
+        # This is a no-op once the pinned base image ships a matching pair.
+        # Keep the module after dnf.yml so a later libzstd upgrade cannot
+        # reintroduce the skew.
+        if ! rpm -q zstd >/dev/null 2>&1; then
+          dnf5 install -y zstd
+        fi
+        dnf5 upgrade -y zstd
+
+        dnf5 clean all

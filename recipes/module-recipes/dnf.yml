@@ -57,6 +57,9 @@ modules:
         - xwayland-satellite
         - ImageMagick
         - img2pdf
+        # Wayland screenshot tool; usable from niri with -g geometry or a
+        # compositor-driven region. Paired with DMS's own capture actions.
+        - grim
         - xdg-desktop-portal-kde
         - qt6ct
         - adw-gtk3-theme

@@ -1,0 +1,22 @@
+modules:
+  - type: script
+    snippets:
+      - |
+        set -oue pipefail
+
+        # The @multimedia group pulls RPMFusion's libavcodec-freeworld. That
+        # package installs /usr/lib64/ffmpeg/libavcodec.so.62 and adds it to
+        # /etc/ld.so.conf.d/ffmpeg-lib64.conf, so it shadows Fedora's
+        # libavcodec. The two packages must come from the same ffmpeg release.
+        # When the dnf module's metadata snapshot is older than the pinned base
+        # image, it can resolve an older pair and downgrade ffmpeg-free below
+        # what the base shipped.
+        #
+        # Upgrade freeworld with fresh metadata; its dependency constraints pull
+        # the matching Fedora ffmpeg/libav packages. Skip when freeworld is not
+        # installed, because the Fedora-only free stack is self-consistent.
+        if rpm -q libavcodec-freeworld >/dev/null 2>&1; then
+          dnf5 upgrade --refresh -y libavcodec-freeworld
+        fi
+
+        dnf5 clean all

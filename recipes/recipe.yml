@@ -16,6 +16,7 @@ modules:
   - from-file: module-recipes/fonts.yml
   - from-file: module-recipes/dnf.yml
   - from-file: module-recipes/zstd.yml
+  - from-file: module-recipes/codecs.yml
   - from-file: module-recipes/terra.yml
   - from-file: module-recipes/brew.yml
   - from-file: module-recipes/kargs.yml

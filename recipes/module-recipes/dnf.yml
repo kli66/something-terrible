@@ -101,3 +101,4 @@ modules:
         - alacritty
         - waybar
         - fuzzel
+        - mako

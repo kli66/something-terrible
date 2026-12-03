@@ -25,6 +25,7 @@ line per active change, not the source of truth.
 - Screenshot tooling — (landed) `grim` from the Fedora repo added to `dnf.yml`; no new config or service.
 - zstd sync — (landed) Upgrade `zstd` after `dnf.yml` so its CLI matches `libzstd`; Homebrew's `tar --zstd` extraction fails on a mismatch.
 - Codec sync — (landed) Re-sync RPMFusion `libavcodec-freeworld` with Fedora's ffmpeg stack after `dnf.yml`.
+- Screen recording — (landed) `wf-recorder` from the Fedora repo added to `dnf.yml` next to `grim`.
 
 - **Image feature work** lands as `docs/changes/<name>/` folders; landed ones move to
   `docs/changes/archive/<date>-<name>/` (landing owns that move).

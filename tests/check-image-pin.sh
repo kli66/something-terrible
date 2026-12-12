@@ -16,7 +16,7 @@ grep -Fq "base-image: quay.io/fedora-ostree-desktops/kinoite" "${recipe}" \
 version="$(awk '/^image-version:[[:space:]]/ { sub(/^image-version:[[:space:]]*/, ""); print; exit }' "${recipe}")"
 [[ -n "${version}" ]] || fail "missing image-version"
 
-# A pinned Fedora release tag (44.20261112.0), not the floating major 44 or a moving tag.
+# A pinned Fedora release tag (44.YYYYMMDD.N), not the floating major 44 or a moving tag.
 [[ "${version}" =~ ^[0-9]+\.[0-9]{8}\.[0-9]+$ ]] \
   || fail "image-version '${version}' is not a pinned Fedora release tag"
 

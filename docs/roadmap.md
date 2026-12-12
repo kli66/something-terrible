@@ -20,6 +20,7 @@ line per active change, not the source of truth.
 - `docs/changes/archive/2026-11-09-split-scripts-module/` — (landed) One script module per vendored app instead of one shared `scripts.yml`.
 - `docs/changes/add-skillshare-manager/` — (proposed) Skillshare as the image-managed skill service.
 - `docs/changes/archive/2026-11-13-pin-base-image/` — (landed) Pin the Fedora 44 base to a release tag instead of the floating major.
+- Kinoite base pin — (landed) Move the pinned base from the unavailable `44.20261112.0` tag to `44.20261212.0` (`sha256:17dae2…`).
 - `docs/changes/archive/2026-11-09-add-cjk-font-defaults/` — (landed) Image-wide CJK font defaults for host and Flatpak.
 - `docs/changes/archive/2026-10-22-add-proton-pass/` — (landed) Proton Pass desktop app and CLI from Proton's official channel.
 - Screenshot tooling — (landed) `grim` from the Fedora repo added to `dnf.yml`; no new config or service.

@@ -30,6 +30,7 @@ line per active change, not the source of truth.
 - Metapi — (landed) Per-user install only; the image bakes no metapi Quadlet.
 - `docs/changes/archive/2026-12-17-trim-and-pin-vendored-apps/` — (landed) Remove CC Switch, Chipmunk, AgentsView and Bitwarden; pin stable Bettbox and Grok Bot releases.
 - CI build path — (landed) Return to BlueBuild's default build without rechunking or the sudoers workaround.
+- CJK fonts — (landed) Use Fedora's combined Noto CJK families without downloading regional Google Fonts subsets.
 
 - **Image feature work** lands as `docs/changes/<name>/` folders; landed ones move to
   `docs/changes/archive/<date>-<name>/` (landing owns that move).

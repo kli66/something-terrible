@@ -79,8 +79,7 @@ awk '
   END { exit !found }
 ' "$systemd" || fail "flatpak-cjk-fontconfig.service must be under system > enabled"
 
-# --- The family names come from the combined CJK RPMs, not the Google Fonts
-#     per-language subsets that fonts.yml downloads. ---
+# --- The family names come from the combined CJK RPMs. ---
 for pkg in \
   google-noto-sans-cjk-vf-fonts \
   google-noto-serif-cjk-vf-fonts \

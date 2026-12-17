@@ -1,6 +1,6 @@
 ---
 persistence: frozen
-self_hash: ba2b9fafd19acbea
+self_hash: 5812bd2dac8785c8
 ---
 # Layer optimization
 
@@ -128,3 +128,12 @@ versioned GitHub release RPM. Grok Bot now pins the exact x86_64 version-release
 signed repository, independently of the signing key pin. A newer release does not change either
 installation. If the vendor removes a pinned package, review a replacement before rebuilding.
 Proton Pass still resolves its manifests when its layer runs.
+
+## Update 2026-12-17 — return to the default BlueBuild build
+
+The workflow no longer enables `rechunk` or installs the sudoers drop-in required by that path.
+The [December 12 build](https://github.com/kli66/something-terrible/actions/runs/48959033169)
+spent 13 minutes rechunking after the intermediate export. Even with the same Kinoite base,
+the December 3 images `649c86c-44` and `081f27c-44` differed by 2.08 GB of compressed layers,
+including a 1.48 GB `unpackaged` layer. The earlier estimate of less than 100 MB was a target.
+Compare subsequent builds on the same base, not the first upgrade across the layout change.

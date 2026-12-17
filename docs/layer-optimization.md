@@ -1,6 +1,6 @@
 ---
 persistence: frozen
-self_hash: 5812bd2dac8785c8
+self_hash: 8964554e144ea71f
 ---
 # Layer optimization
 
@@ -137,3 +137,9 @@ spent 13 minutes rechunking after the intermediate export. Even with the same Ki
 the December 3 images `649c86c-44` and `081f27c-44` differed by 2.08 GB of compressed layers,
 including a 1.48 GB `unpackaged` layer. The earlier estimate of less than 100 MB was a target.
 Compare subsequent builds on the same base, not the first upgrade across the layout change.
+
+## Update 2026-12-17 — Proton Pass and Emacs
+
+The image no longer installs Proton Pass Desktop or its CLI. Install them separately so that
+changes to Proton's download manifests cannot block OS builds. Grok Bot now performs the final
+DNF cleanup. The package list no longer requests Emacs or its client.

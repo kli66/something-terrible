@@ -112,9 +112,9 @@ fi
 
 # --- positive: placement and cleanup in this vendor's own module ------------
 cleanups="$(printf '%s\n' "${code}" | grep -E '^dnf5[[:space:]]+clean([[:space:]]|$)' || true)"
-test "${cleanups}" = "dnf5 clean packages" || fail "only dnf5 clean packages must occur, exactly once"
+test "${cleanups}" = "dnf5 clean all" || fail "only dnf5 clean all must occur, exactly once"
 code_last="$(printf '%s\n' "${code}" | awk 'NF { last = $0 } END { print last }')"
-[[ "${code_last}" == "dnf5 clean packages" ]] || fail "dnf5 clean packages must be the last executable line of the module"
+[[ "${code_last}" == "dnf5 clean all" ]] || fail "dnf5 clean all must be the last executable line of the module"
 
 grok_line="$(awk '/module-recipes\/grok-bot.yml/ { print NR }' "${recipe}")"
 systemd_line="$(awk '/module-recipes\/systemd.yml/ { print NR }' "${recipe}")"

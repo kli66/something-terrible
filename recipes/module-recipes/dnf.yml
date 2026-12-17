@@ -15,8 +15,6 @@ modules:
     install:
       packages:
         - neovim
-        - emacs-pgtk
-        - emacsclient
         - clang-tools-extra
         - ripgrep
         - fd-find

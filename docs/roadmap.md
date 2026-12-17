@@ -32,6 +32,7 @@ line per active change, not the source of truth.
 - CI build path — (landed) Return to BlueBuild's default build without rechunking or the sudoers workaround.
 - CJK fonts — (landed) Use Fedora's combined Noto CJK families without downloading regional Google Fonts subsets.
 - `docs/changes/archive/2026-12-17-preserve-dnf-metadata/` — (landed) Keep DNF repository metadata between modules until the final package cleanup.
+- `docs/changes/archive/2026-12-17-remove-proton-pass-and-emacs/` — (landed) Manage Proton Pass outside the image and drop Emacs.
 
 - **Image feature work** lands as `docs/changes/<name>/` folders; landed ones move to
   `docs/changes/archive/<date>-<name>/` (landing owns that move).
@@ -51,6 +52,7 @@ flowchart TD
     pin_base_image["pin-base-image (landed)"]
     pin_niri_git["pin-niri-git (landed)"]
     preserve_dnf_metadata["preserve-dnf-metadata (landed)"]
+    remove_proton_pass_and_emacs["remove-proton-pass-and-emacs (landed)"]
     split_scripts_module["split-scripts-module (landed)"]
     trim_and_pin_vendored_apps["trim-and-pin-vendored-apps (landed)"]
     add_grok_bot --> grok_bot_drift_tripwire

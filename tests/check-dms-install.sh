@@ -40,6 +40,15 @@ grep -Fq "dnf5 install -y nwg-look zed" "${terra_recipe}"
 grep -Fq "terra-bootstrap" "${terra_recipe}"
 grep -Fq "sed -i 's/^enabled=0/enabled=1/' /etc/yum.repos.d/terra*.repo" "${terra_recipe}"
 grep -Fq "sed -i 's/^enabled=1/enabled=0/' /etc/yum.repos.d/terra*.repo" "${terra_recipe}"
+terra_code="$(grep -v '^[[:space:]]*#' "${terra_recipe}")"
+grep -Fq "dnf5 clean packages" <<< "${terra_code}" || {
+  echo "terra module must clean package caches" >&2
+  exit 1
+}
+if grep -Eq "dnf5 clean (all|metadata)" <<< "${terra_code}"; then
+  echo "terra module must not clean metadata caches" >&2
+  exit 1
+fi
 grep -Eq "^[[:space:]]*-[[:space:]]+adw-gtk3-theme\$" "${dnf_recipe}"
 if grep -v '^[[:space:]]*#' "${terra_recipe}" | grep -Fq "adw-gtk3-theme"; then
   echo "adw-gtk3-theme should be in dnf.yml (Fedora), not the terra module (a commented note is fine)" >&2

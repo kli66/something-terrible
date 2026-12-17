@@ -19,4 +19,4 @@ modules:
         fi
         dnf5 upgrade -y zstd
 
-        dnf5 clean all
+        dnf5 clean packages

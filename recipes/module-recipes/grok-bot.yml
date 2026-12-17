@@ -73,4 +73,4 @@ modules:
         test -f /usr/share/applications/grok-bot.desktop
         test "$(sed -n 's/^enabled=//p' /etc/yum.repos.d/grok-bot.repo)" = "0"
 
-        dnf5 clean all
+        dnf5 clean packages

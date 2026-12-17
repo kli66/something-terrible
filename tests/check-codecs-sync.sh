@@ -15,8 +15,11 @@ grep -Fq "dnf5 upgrade --refresh -y libavcodec-freeworld" "${module}" \
   || fail "codecs module must upgrade libavcodec-freeworld with fresh metadata"
 grep -Fq "rpm -q libavcodec-freeworld" "${module}" \
   || fail "codecs module must skip when freeworld is absent"
-grep -Fq "dnf5 clean all" "${module}" \
-  || fail "codecs module must clean dnf caches"
+codecs_dnf_code="$(grep -v '^[[:space:]]*#' "${module}")"
+grep -Fq "dnf5 clean packages" <<< "${codecs_dnf_code}" \
+  || fail "codecs module must clean package caches"
+grep -Eq "dnf5 clean (all|metadata)" <<< "${codecs_dnf_code}" \
+  && fail "codecs module must not clean metadata caches"
 grep -Fq "module-recipes/codecs.yml" "${recipe}" \
   || fail "recipe.yml must include codecs.yml"
 

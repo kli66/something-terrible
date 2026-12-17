@@ -18,6 +18,9 @@ bettbox_version="${bettbox_version%%/*}"
 test "${bettbox_url}" = "https://github.com/appshubcc/Bettbox/releases/download/v${bettbox_version}/Bettbox-${bettbox_version}-linux-amd64.rpm"
 grep -Fq "dnf5 install -y \"\${BETTBOX_URL}\"" "${script}"
 grep -Fq "chmod u+s /usr/share/Bettbox/BettboxCore" "${script}"
+code="$(awk '{ sub(/^[[:space:]]+/, ""); if ($0 == "" || $0 ~ /^#/) next; print }' "${script}")"
+cleanups="$(printf '%s\n' "${code}" | grep -E '^dnf5[[:space:]]+clean([[:space:]]|$)' || true)"
+test "${cleanups}" = "dnf5 clean packages" || { echo "check-bettbox-install: only dnf5 clean packages must occur, exactly once" >&2; exit 1; }
 
 if grep -Fq "clash-verge-service.service" "${systemd_recipe}"; then
   echo "clash-verge-service.service should not be enabled for Bettbox" >&2

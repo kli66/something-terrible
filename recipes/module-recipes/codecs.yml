@@ -19,4 +19,4 @@ modules:
           dnf5 upgrade --refresh -y libavcodec-freeworld
         fi
 
-        dnf5 clean all
+        dnf5 clean packages

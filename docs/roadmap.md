@@ -31,6 +31,7 @@ line per active change, not the source of truth.
 - `docs/changes/archive/2026-12-17-trim-and-pin-vendored-apps/` — (landed) Remove CC Switch, Chipmunk, AgentsView and Bitwarden; pin stable Bettbox and Grok Bot releases.
 - CI build path — (landed) Return to BlueBuild's default build without rechunking or the sudoers workaround.
 - CJK fonts — (landed) Use Fedora's combined Noto CJK families without downloading regional Google Fonts subsets.
+- `docs/changes/archive/2026-12-17-preserve-dnf-metadata/` — (landed) Keep DNF repository metadata between modules until the final package cleanup.
 
 - **Image feature work** lands as `docs/changes/<name>/` folders; landed ones move to
   `docs/changes/archive/<date>-<name>/` (landing owns that move).
@@ -49,6 +50,7 @@ flowchart TD
     grok_bot_signed_channel["grok-bot-signed-channel (landed)"]
     pin_base_image["pin-base-image (landed)"]
     pin_niri_git["pin-niri-git (landed)"]
+    preserve_dnf_metadata["preserve-dnf-metadata (landed)"]
     split_scripts_module["split-scripts-module (landed)"]
     trim_and_pin_vendored_apps["trim-and-pin-vendored-apps (landed)"]
     add_grok_bot --> grok_bot_drift_tripwire

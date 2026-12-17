@@ -12,7 +12,9 @@ fail() {
 [[ -f "${module}" ]] || fail "missing ${module}"
 
 grep -Fq "dnf5 upgrade -y zstd" "${module}" || fail "zstd module must upgrade zstd"
-grep -Fq "dnf5 clean all" "${module}" || fail "zstd module must clean dnf caches"
+dnf_code="$(grep -v '^[[:space:]]*#' "${module}")"
+grep -Fq "dnf5 clean packages" <<< "${dnf_code}" || fail "zstd module must clean package caches"
+grep -Eq "dnf5 clean (all|metadata)" <<< "${dnf_code}" && fail "zstd module must not clean metadata caches"
 grep -Fq "module-recipes/zstd.yml" "${recipe}" || fail "recipe.yml must include zstd.yml"
 
 zstd_line="$(awk '/module-recipes\/zstd.yml/ { print NR; exit }' "${recipe}")"

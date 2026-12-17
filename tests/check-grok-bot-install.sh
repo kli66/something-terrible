@@ -40,27 +40,23 @@ repo_line="$(grep -n 'cat > "${GROK_BOT_REPO_FILE}"' "${script}" | cut -d: -f1)"
 test -n "${keyhash_line}" && test -n "${repo_line}"
 test "${keyhash_line}" -lt "${repo_line}" || fail "the key hash must be verified before dnf is pointed at it"
 
-# --- positive: resolve, install, then assert against the resolved version ----
-has_code 'dnf5 --assumeyes repoquery --repo grok-bot-vendor --available \'
-has_code '--latest-limit 1 --qf '"'"'%{version}-%{release}'"'"' grok-bot 2>/dev/null | tail -n1)"'
-has_code 'Grok Bot repo resolved no signed package'
-has_code 'dnf5 install -y grok-bot'
-has_code "test \"\$(rpm -q --qf '%{VERSION}-%{RELEASE}' grok-bot)\" = \"\${GROK_BOT_RESOLVED}\""
-has_code 'installed grok-bot is not the version the repo resolved'
+# --- positive: one pinned stable NVR installed exactly and asserted ----------
+has_code 'GROK_BOT_VERSION="1.11.3-1"'
+has_code 'dnf5 install -y "grok-bot-${GROK_BOT_VERSION}.x86_64"'
+has_code "test \"\$(rpm -q --qf '%{VERSION}-%{RELEASE}' grok-bot)\" = \"\${GROK_BOT_VERSION}\""
+has_code 'installed grok-bot is not the pinned version'
 has_code "test \"\$(rpm -q --qf '%{ARCH}' grok-bot)\" = \"x86_64\""
+has_code 'installed grok-bot is not x86_64'
 has_code 'rpm -q gpg-pubkey | grep -qF "${GROK_BOT_KEY_FPR}"'
 has_code 'unexpected Grok Bot signing key in the rpmdb'
 
-# No second version literal: the assertion compares against what this build's repo
-# offered, so a bump needs no edit here.
-if printf '%s\n' "${code}" | grep -Eq 'grok-bot-0\.[0-9]+\.[0-9]+'; then
-  fail "a pinned grok-bot version literal must not come back; the repo is the source"
-fi
+# One version-release variable only; the NVR is spelled once, in that variable.
+test "$(grep -c 'GROK_BOT_VERSION=' "${script}")" -eq 1 || fail "exactly one GROK_BOT_VERSION variable is required"
+test "$(printf '%s\n' "${code}" | grep -oF '1.11.3-1' | wc -l)" -eq 1 || fail "the pinned version must appear only in GROK_BOT_VERSION"
 
-resolve_line="$(grep -n 'dnf5 --assumeyes repoquery' "${script}" | cut -d: -f1)"
-install_line="$(grep -n 'dnf5 install -y grok-bot' "${script}" | cut -d: -f1)"
-test -n "${resolve_line}" && test -n "${install_line}"
-test "${resolve_line}" -lt "${install_line}" || fail "the repo must be resolved before installing"
+install_line="$(grep -n 'dnf5 install -y "grok-bot-${GROK_BOT_VERSION}.x86_64"' "${script}" | cut -d: -f1)"
+test -n "${repo_line}" && test -n "${install_line}"
+test "${repo_line}" -lt "${install_line}" || fail "the signed repo must be defined before installing"
 
 # --- positive: build-time repo and key removed, vendor %post repo disabled ---
 has_code 'rm -f "${GROK_BOT_KEY_FILE}" "${GROK_BOT_REPO_FILE}"'
@@ -70,6 +66,14 @@ has_code "test \"\$(sed -n 's/^enabled=//p' /etc/yum.repos.d/grok-bot.repo)\" = 
 # --- positive: installed paths from the packaged layout ----------------------
 has_code 'test -x /usr/bin/grok-bot'
 has_code 'test -f /usr/share/applications/grok-bot.desktop'
+
+# --- negative: floating repo resolution and unversioned installs stay retired ---
+if printf '%s\n' "${code}" | grep -Eq 'repoquery|--latest-limit|GROK_BOT_RESOLVED|resolved no signed package'; then
+  fail "floating repo resolution is retired; install the pinned NVR directly from the signed repo"
+fi
+if printf '%s\n' "${code}" | grep -Eq 'dnf5[[:space:]]+install[^#]*[[:space:]]grok-bot([[:space:]]|$)'; then
+  fail "dnf5 install must name the exact versioned NVR, not unversioned grok-bot"
+fi
 
 # --- negative: the retired pin and its drift tripwire stay retired ----------
 # The unsigned download-page RPM and the stable-channel probe were replaced by the

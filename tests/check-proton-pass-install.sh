@@ -120,8 +120,8 @@ while IFS= read -r line; do
 done <<< "${code}"
 
 # Design constraint 11: every asserted version is manifest-derived. The pinned
-# Bettbox / CC Switch / Chipmunk modules legitimately carry version literals, so
-# this negative is scoped to the Proton Pass block instead of the whole module.
+# Bettbox module legitimately carries version literals, so this negative is
+# scoped to the Proton Pass block instead of the whole module.
 pass_block="$(awk '/^PASS_GUI_MANIFEST_URL=/ { inblock = 1 } inblock && /^dnf5 clean all$/ { inblock = 0 } inblock { print }' <<< "${code}")"
 test -n "${pass_block}" || fail "could not locate the Proton Pass block in ${script}"
 if grep -Eq '[0-9]+\.[0-9]+\.[0-9]+' <<< "${pass_block}"; then

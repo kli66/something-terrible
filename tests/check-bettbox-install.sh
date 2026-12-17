@@ -10,7 +10,12 @@ recipe="recipes/recipe.yml"
 grep -Fq "# Install Bettbox (pinned" "${script}"
 grep -Fq "https://github.com/appshubcc/Bettbox/releases/download/" "${script}"
 grep -Fq "BETTBOX_URL=" "${script}"
-grep -Fq "Bettbox-1.19.4-linux-amd64.rpm" "${script}"
+bettbox_url="$(sed -n 's/^[[:space:]]*BETTBOX_URL="\([^"]*\)"/\1/p' "${script}")"
+test -n "${bettbox_url}"
+bettbox_version="${bettbox_url#*/download/v}"
+bettbox_version="${bettbox_version%%/*}"
+[[ "${bettbox_version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+test "${bettbox_url}" = "https://github.com/appshubcc/Bettbox/releases/download/v${bettbox_version}/Bettbox-${bettbox_version}-linux-amd64.rpm"
 grep -Fq "dnf5 install -y \"\${BETTBOX_URL}\"" "${script}"
 grep -Fq "chmod u+s /usr/share/Bettbox/BettboxCore" "${script}"
 

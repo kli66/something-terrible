@@ -1,6 +1,6 @@
 ---
 persistence: frozen
-self_hash: cab85815bcd813bd
+self_hash: ba2b9fafd19acbea
 ---
 # Layer optimization
 
@@ -120,3 +120,11 @@ the pin, because the nightly EVR sorts below Fedora's `26.04`; only the exact NE
 nightly. `tests/check-niri-pin.sh` also fails when the pin's `.fcNN` suffix no longer matches the
 pinned base release, so a base bump surfaces with the pin bump instead of producing a mismatched
 image.
+
+## Update 2026-12-17 — vendored application pins
+
+The image no longer installs CC Switch, Chipmunk, AgentsView or Bitwarden. Bettbox uses a
+versioned GitHub release RPM. Grok Bot now pins the exact x86_64 version-release from the
+signed repository, independently of the signing key pin. A newer release does not change either
+installation. If the vendor removes a pinned package, review a replacement before rebuilding.
+Proton Pass still resolves its manifests when its layer runs.

@@ -12,7 +12,6 @@ agents = "AGENTS.md"
 hardware-notes = "docs/hardware-notes.md"
 layer-optimization = "docs/layer-optimization.md"
 self-build-todo = "docs/self-build-todo.md"
-handoff-agentsview = "HANDOFF-agentsview-runtime-acceptance.md"
 
 [capability]
 mode = "skip"

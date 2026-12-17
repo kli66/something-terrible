@@ -15,17 +15,19 @@ modules:
         # file path, so repo_gpgcheck verifies repomd.xml and gpgcheck verifies every
         # RPM against a key that lives in git rather than one that was merely served
         # over TLS at build time. A rotated key fails the hash; a forged or stale repo
-        # or artifact fails the signature check; an unresolvable repo fails the shape
-        # guard. Each is a review prompt, not a silent pass.
-        # Version policy is vendor-latest on the signed channel: the layer caches and
-        # only re-resolves when it re-executes, so this costs no more churn than the
-        # old pin did. Updates stay image-only either way; the app cannot self-update
-        # on an immutable /usr.
+        # or artifact fails the signature check; an unavailable or mismatched pinned NVR
+        # fails dnf. Each is a review prompt, not a silent pass.
+        # Version policy is pinned to the vendor's signed stable channel:
+        # grok-bot 1.11.3-1 x86_64 from the OpenPGP-signed yum repo. The exact NVR is
+        # installed and asserted, so the build cannot silently float to a new release.
+        # Updates stay image-only either way; the app cannot self-update on an
+        # immutable /usr.
         # To re-pin the key, fetch it, read its fingerprint with
         #   gpg --show-keys --with-colons anysphere.asc | awk -F: '/^fpr/{print $10; exit}'
         # and refresh GROK_BOT_KEY_SHA256, GROK_BOT_KEY_FPR and this annotation together.
-        # Last validated 2026-10-31: grok-bot 0.78.1-1 (x86_64); key fingerprint
+        # Last validated 2026-12-17: grok-bot 1.11.3-1 (x86_64); key fingerprint
         # 380FF4BCDC34A4BD92A3565342A1772E62E492D6, "Anysphere Inc <security@anysphere.co>".
+        GROK_BOT_VERSION="1.11.3-1"
         GROK_BOT_KEY_URL="https://downloads.cursor.com/keys/anysphere.asc"
         GROK_BOT_KEY_SHA256="9d2adcc95efdf65e6e76f964968734551ab70181634781f9d5952b271895ec03"
         GROK_BOT_KEY_FPR="380ff4bcdc34a4bd92a3565342a1772e62e492d6"
@@ -44,24 +46,15 @@ modules:
         repo_gpgcheck=1
         gpgkey=file://${GROK_BOT_KEY_FILE}
         GROK_BOT_REPO
-        # Resolve before installing, so the installed NVR is asserted against the version
-        # this build's repo actually offered instead of a second hardcoded literal.
-        # --assumeyes lets dnf import the key without a prompt; the query prints its
-        # repository banner on stdout, so the resolved version is the last line. A repo
-        # whose repomd.xml fails verification loads but yields no package, hence the
-        # shape guard: an empty or non-version result must fail here, loudly.
-        GROK_BOT_RESOLVED="$(dnf5 --assumeyes repoquery --repo grok-bot-vendor --available \
-          --latest-limit 1 --qf '%{version}-%{release}' grok-bot 2>/dev/null | tail -n1)"
-        case "${GROK_BOT_RESOLVED}" in
-          [0-9]*.[0-9]*-[0-9]*) ;;
-          *) echo "Grok Bot repo resolved no signed package: '${GROK_BOT_RESOLVED}'" >&2
-             exit 1 ;;
-        esac
-        echo "Installing Grok Bot from the vendor repo: ${GROK_BOT_RESOLVED}"
-        dnf5 install -y grok-bot
-        test "$(rpm -q --qf '%{VERSION}-%{RELEASE}' grok-bot)" = "${GROK_BOT_RESOLVED}" \
-          || { echo "installed grok-bot is not the version the repo resolved" >&2; exit 1; }
-        test "$(rpm -q --qf '%{ARCH}' grok-bot)" = "x86_64"
+        # Install the exact pinned NVR from the signed vendor repo. --assumeyes lets dnf
+        # import the verified key without a prompt; gpgcheck and repo_gpgcheck still
+        # verify the RPM and repo metadata against it.
+        echo "Installing Grok Bot from the vendor repo: grok-bot-${GROK_BOT_VERSION}.x86_64"
+        dnf5 install -y "grok-bot-${GROK_BOT_VERSION}.x86_64"
+        test "$(rpm -q --qf '%{VERSION}-%{RELEASE}' grok-bot)" = "${GROK_BOT_VERSION}" \
+          || { echo "installed grok-bot is not the pinned version ${GROK_BOT_VERSION}" >&2; exit 1; }
+        test "$(rpm -q --qf '%{ARCH}' grok-bot)" = "x86_64" \
+          || { echo "installed grok-bot is not x86_64" >&2; exit 1; }
         # The import is only trusted because the key hash above matched; assert the key
         # that actually landed in the rpmdb is that one.
         rpm -q gpg-pubkey | grep -qF "${GROK_BOT_KEY_FPR}" \

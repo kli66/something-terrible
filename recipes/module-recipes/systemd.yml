@@ -43,7 +43,3 @@ user:
     # It is deliberately NOT made anyone's default file manager here: the mime
     # handler and the portal backend are per-user choices (AGENTS.md conventions).
     - dfiles.service
-    # Host-native AgentsView can invoke the authenticated Linuxbrew Claude and Codex
-    # CLIs for Insights. Its unit is bound to Kai's graphical session and keeps all
-    # configuration, authentication, session, and database state in the user home.
-    - agentsview.service

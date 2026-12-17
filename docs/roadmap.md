@@ -28,6 +28,7 @@ line per active change, not the source of truth.
 - Codec sync — (landed) Re-sync RPMFusion `libavcodec-freeworld` with Fedora's ffmpeg stack after `dnf.yml`.
 - Screen recording — (landed) `wf-recorder` from the Fedora repo added to `dnf.yml` next to `grim`.
 - Metapi — (landed) Per-user install only; the image bakes no metapi Quadlet.
+- `docs/changes/archive/2026-12-17-trim-and-pin-vendored-apps/` — (landed) Remove CC Switch, Chipmunk, AgentsView and Bitwarden; pin stable Bettbox and Grok Bot releases.
 
 - **Image feature work** lands as `docs/changes/<name>/` folders; landed ones move to
   `docs/changes/archive/<date>-<name>/` (landing owns that move).
@@ -47,6 +48,7 @@ flowchart TD
     pin_base_image["pin-base-image (landed)"]
     pin_niri_git["pin-niri-git (landed)"]
     split_scripts_module["split-scripts-module (landed)"]
+    trim_and_pin_vendored_apps["trim-and-pin-vendored-apps (landed)"]
     add_grok_bot --> grok_bot_drift_tripwire
     add_grok_bot --> grok_bot_signed_channel
 ```

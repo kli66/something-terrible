@@ -2,7 +2,6 @@
 set -euo pipefail
 
 dnf_recipe="recipes/module-recipes/dnf.yml"
-terra_recipe="recipes/module-recipes/terra.yml"
 greetd="files/system/etc/greetd/config.toml"
 systemd_recipe="recipes/module-recipes/systemd.yml"
 dms_dropin="files/system/usr/lib/systemd/user/dms.service.d/override.conf"
@@ -35,25 +34,7 @@ if grep -Eq "^[[:space:]]*-[[:space:]]+noctalia" "${dnf_recipe}"; then
   exit 1
 fi
 
-# --- terra block now installs ONLY nwg-look + zed (adw-gtk3-theme moved to Fedora/dnf.yml) ---
-grep -Fq "dnf5 install -y nwg-look zed" "${terra_recipe}"
-grep -Fq "terra-bootstrap" "${terra_recipe}"
-grep -Fq "sed -i 's/^enabled=0/enabled=1/' /etc/yum.repos.d/terra*.repo" "${terra_recipe}"
-grep -Fq "sed -i 's/^enabled=1/enabled=0/' /etc/yum.repos.d/terra*.repo" "${terra_recipe}"
-terra_code="$(grep -v '^[[:space:]]*#' "${terra_recipe}")"
-grep -Fq "dnf5 clean packages" <<< "${terra_code}" || {
-  echo "terra module must clean package caches" >&2
-  exit 1
-}
-if grep -Eq "dnf5 clean (all|metadata)" <<< "${terra_code}"; then
-  echo "terra module must not clean metadata caches" >&2
-  exit 1
-fi
 grep -Eq "^[[:space:]]*-[[:space:]]+adw-gtk3-theme\$" "${dnf_recipe}"
-if grep -v '^[[:space:]]*#' "${terra_recipe}" | grep -Fq "adw-gtk3-theme"; then
-  echo "adw-gtk3-theme should be in dnf.yml (Fedora), not the terra module (a commented note is fine)" >&2
-  exit 1
-fi
 
 # --- DMS runs as a systemd user service (bound to graphical-session.target via niri) ---
 grep -Eq "^[[:space:]]*-[[:space:]]+dms\.service\$" "${systemd_recipe}"
@@ -89,15 +70,14 @@ if grep -v '^[[:space:]]*#' "${greetd}" | grep -Fq "tuigreet"; then
   exit 1
 fi
 
-# --- dnf.yml runs before terra.yml so upstream quickshell is installed before the
-#     terra block runs (prevents any terra-quickshell/noctalia-qs from winning) ---
+# --- dnf.yml must run before systemd.yml so dms.service is backed by its package ---
 recipe="recipes/recipe.yml"
 dnf_line="$(awk '/module-recipes\/dnf.yml/ { print NR }' "${recipe}")"
-terra_line="$(awk '/module-recipes\/terra.yml/ { print NR }' "${recipe}")"
-test -n "${dnf_line}" && test -n "${terra_line}" || {
-  echo "missing dnf.yml or terra.yml in recipe.yml" >&2
+systemd_line="$(awk '/module-recipes\/systemd.yml/ { print NR }' "${recipe}")"
+test -n "${dnf_line}" && test -n "${systemd_line}" || {
+  echo "missing dnf.yml or systemd.yml in recipe.yml" >&2
   exit 1
 }
-test "${dnf_line}" -lt "${terra_line}"
+test "${dnf_line}" -lt "${systemd_line}"
 
 echo "check-dms-install: OK"

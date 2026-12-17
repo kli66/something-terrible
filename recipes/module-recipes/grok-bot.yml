@@ -62,9 +62,8 @@ modules:
         rm -f "${GROK_BOT_KEY_FILE}" "${GROK_BOT_REPO_FILE}"
         # The %post registers its own /etc/yum.repos.d/grok-bot.repo (same baseurl, key
         # from downloads.cursor.com, skip_if_unavailable=1, enabled=1). /usr is immutable
-        # here, so that repo cannot serve an in-place update; disable it the way the terra
-        # repo is disabled, and note the vendor scriptlet preserves an existing enabled=0
-        # on later upgrades.
+        # here, so disable the repo: it cannot serve an in-place update. The vendor
+        # scriptlet preserves an existing enabled=0 on later upgrades.
         sed -i 's/^enabled=1/enabled=0/' /etc/yum.repos.d/grok-bot.repo
         # Leave the vendor's Electron sandbox posture alone: %post sets chrome-sandbox to
         # 4755 only when the installing host lacks unprivileged user namespaces, and 0755

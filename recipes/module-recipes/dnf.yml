@@ -14,7 +14,6 @@ modules:
         - development-tools
     install:
       packages:
-        - neovim
         - clang-tools-extra
         - ripgrep
         - fd-find

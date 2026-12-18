@@ -35,6 +35,7 @@ line per active change, not the source of truth.
 - `docs/changes/archive/2026-12-17-remove-proton-pass-and-emacs/` — (landed) Manage Proton Pass outside the image and drop Emacs.
 - `docs/changes/archive/2026-12-17-remove-terra-and-editors/` — (landed) Remove Terra, nwg-look, Zed and Neovim; keep Fedora's GTK theme for DMS.
 - `docs/changes/archive/2026-12-18-migrate-dux-runtime/` — (landed) Use the stable Dux COPR and Qt runtime for DMS and Dux Files.
+- `docs/changes/archive/2026-12-18-snapper-space-cleanup/` — (landed) Adapt home snapshot retention to disk space and let Snapper initialize missing quota groups.
 
 - **Image feature work** lands as `docs/changes/<name>/` folders; landed ones move to
   `docs/changes/archive/<date>-<name>/` (landing owns that move).
@@ -57,6 +58,7 @@ flowchart TD
     preserve_dnf_metadata["preserve-dnf-metadata (landed)"]
     remove_proton_pass_and_emacs["remove-proton-pass-and-emacs (landed)"]
     remove_terra_and_editors["remove-terra-and-editors (landed)"]
+    snapper_space_cleanup["snapper-space-cleanup (landed)"]
     split_scripts_module["split-scripts-module (landed)"]
     trim_and_pin_vendored_apps["trim-and-pin-vendored-apps (landed)"]
     add_grok_bot --> grok_bot_drift_tripwire

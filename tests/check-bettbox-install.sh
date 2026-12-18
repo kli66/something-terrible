@@ -17,8 +17,14 @@ bettbox_version="${bettbox_version%%/*}"
 [[ "${bettbox_version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 test "${bettbox_url}" = "https://github.com/appshubcc/Bettbox/releases/download/v${bettbox_version}/Bettbox-${bettbox_version}-linux-amd64.rpm"
 grep -Fq "dnf5 install -y \"\${BETTBOX_URL}\"" "${script}"
-grep -Fq "chmod u+s /usr/share/Bettbox/BettboxCore" "${script}"
 code="$(awk '{ sub(/^[[:space:]]+/, ""); if ($0 == "" || $0 ~ /^#/) next; print }' "${script}")"
+# Bettbox 1.20.4's %posttrans sets file capabilities on BettboxCore. Adding
+# setuid (the retired chmod u+s workaround) makes the kernel withhold
+# CAP_DAC_OVERRIDE, so the core cannot connect to the app's 0755 socket.
+if printf '%s\n' "${code}" | grep -Eq '(chmod|setcap|setfacl)[[:space:]][^#]*(BettboxCore|u\+s|cap_net_(admin|bind_service|raw))'; then
+  echo "check-bettbox-install: do not change BettboxCore mode or capabilities; the RPM sets capabilities" >&2
+  exit 1
+fi
 cleanups="$(printf '%s\n' "${code}" | grep -E '^dnf5[[:space:]]+clean([[:space:]]|$)' || true)"
 test "${cleanups}" = "dnf5 clean packages" || { echo "check-bettbox-install: only dnf5 clean packages must occur, exactly once" >&2; exit 1; }
 

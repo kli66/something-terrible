@@ -9,6 +9,11 @@ modules:
         BETTBOX_URL="https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-linux-amd64.rpm"
         echo "Installing Bettbox from: ${BETTBOX_URL}"
         dnf5 install -y "${BETTBOX_URL}"
-        chmod u+s /usr/share/Bettbox/BettboxCore
+
+
+        
+        # Bettbox 1.20.4 (new deployment) ships mode 0755, and its %posttrans scriptlet runs: setcap 'cap_net_admin,cap_net_bind_service,cap_net_raw=+ep' /usr/share/Bettbox/BettboxCore
+        # so the below workaround is no longer needed, and will lead to permission error
+        # chmod u+s /usr/share/Bettbox/BettboxCore
 
         dnf5 clean packages

@@ -4,10 +4,10 @@ set -euo pipefail
 dnf_recipe="recipes/module-recipes/dnf.yml"
 systemd_recipe="recipes/module-recipes/systemd.yml"
 
-# --- Dux Files (dfiles) from avengemedia/danklinux, which is enabled transitively as
-#     the coprdep of avengemedia/dms. Stable dux-files only: dux-files-git declares
-#     Conflicts against it (both Provide dfiles), so exactly one may be listed, and a
-#     -git build would churn the dnf layer on every upstream push. ---
+# --- Dux Files (dfiles) from duxlabs/dux-repo, which is enabled automatically as the
+#     coprdep of duxlabs/dms. Stable dux-files only: dux-files-git declares Conflicts
+#     against it (both Provide dfiles), so exactly one may be listed, and a -git build
+#     would churn the dnf layer on every upstream push. ---
 grep -Eq "^[[:space:]]*-[[:space:]]+dux-files\$" "${dnf_recipe}" || {
   echo "dnf.yml missing Dux Files package: dux-files" >&2
   exit 1
@@ -17,11 +17,18 @@ if grep -v '^[[:space:]]*#' "${dnf_recipe}" | grep -Eq "^[[:space:]]*-[[:space:]
   exit 1
 fi
 
-# --- dux-files Requires (quickshell-git or quickshell). The image pins the -git build,
-#     and plain quickshell conflicts with it, so it must not be listed on its own. ---
-grep -Eq "^[[:space:]]*-[[:space:]]+quickshell-git\$" "${dnf_recipe}"
-if grep -v '^[[:space:]]*#' "${dnf_recipe}" | grep -Eq "^[[:space:]]*-[[:space:]]+quickshell[[:space:]]*\$"; then
-  echo "plain quickshell must not be installed alongside quickshell-git" >&2
+# --- stable Dux Qt runtime shared by the shell and Dux Files. Select dux-qt-runtime
+#     itself, not a -git build, and keep legacy quickshell packages out. ---
+grep -Eq "^[[:space:]]*-[[:space:]]+dux-qt-runtime\$" "${dnf_recipe}" || {
+  echo "dnf.yml missing stable Dux Qt runtime: dux-qt-runtime" >&2
+  exit 1
+}
+if grep -v '^[[:space:]]*#' "${dnf_recipe}" | grep -Eq "^[[:space:]]*-[[:space:]]+dux-qt-runtime-git\$"; then
+  echo "dux-qt-runtime-git must not replace stable dux-qt-runtime" >&2
+  exit 1
+fi
+if grep -v '^[[:space:]]*#' "${dnf_recipe}" | grep -Eq "^[[:space:]]*-[[:space:]]+(quickshell|quickshell-git)[[:space:]]*\$"; then
+  echo "legacy quickshell packages should no longer be installed" >&2
   exit 1
 fi
 

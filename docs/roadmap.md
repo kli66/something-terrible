@@ -34,6 +34,7 @@ line per active change, not the source of truth.
 - `docs/changes/archive/2026-12-17-preserve-dnf-metadata/` — (landed) Keep DNF repository metadata between modules until the final package cleanup.
 - `docs/changes/archive/2026-12-17-remove-proton-pass-and-emacs/` — (landed) Manage Proton Pass outside the image and drop Emacs.
 - `docs/changes/archive/2026-12-17-remove-terra-and-editors/` — (landed) Remove Terra, nwg-look, Zed and Neovim; keep Fedora's GTK theme for DMS.
+- `docs/changes/archive/2026-12-18-migrate-dux-runtime/` — (landed) Use the stable Dux COPR and Qt runtime for DMS and Dux Files.
 
 - **Image feature work** lands as `docs/changes/<name>/` folders; landed ones move to
   `docs/changes/archive/<date>-<name>/` (landing owns that move).
@@ -50,6 +51,7 @@ flowchart TD
     add_skillshare_manager["add-skillshare-manager (proposed)"]
     grok_bot_drift_tripwire["grok-bot-drift-tripwire (landed)"]
     grok_bot_signed_channel["grok-bot-signed-channel (landed)"]
+    migrate_dux_runtime["migrate-dux-runtime (landed)"]
     pin_base_image["pin-base-image (landed)"]
     pin_niri_git["pin-niri-git (landed)"]
     preserve_dnf_metadata["preserve-dnf-metadata (landed)"]

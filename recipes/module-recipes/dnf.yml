@@ -4,7 +4,7 @@ modules:
       nonfree: rpmfusion
       copr:
         - scottames/ghostty
-        - avengemedia/dms
+        - duxlabs/dms
         # niri's nightly (tracks main). Fedora's stable niri lags the DMS/Dux
         # stack; the package entry below pins one nightly revision.
         - yalter/niri-git
@@ -65,29 +65,16 @@ modules:
         - greetd
         - greetd-selinux
         - tuigreet
-        # DankMaterialShell (DMS) shell + greeter. Of the packages listed here, only
-        # `dms` lives in the avengemedia/dms COPR; the rest (quickshell-git, dms-greeter,
-        # danksearch, dankcalendar-git) come from avengemedia/danklinux, enabled
-        # transitively as a coprdep of dms.
-        # Use quickshell-git, NOT plain quickshell: danklinux publishes both, and they
-        # conflict with each other (each declares a Conflicts against the other), so only
-        # one can ever be installed. `dms` requires (quickshell or quickshell-git) but is
-        # developed against quickshell's git tree, so we track the -git build; pinning
-        # plain quickshell would put us on a frozen release that lags what DMS expects.
-        # Still NOT noctalia's noctalia-qs fork — noctalia-shell stays out of
-        # every vendored module so nothing pulls noctalia-qs (which also Provides quickshell).
+        # Dux Modular Shell (DMS) and the stable Dux runtime companion packages.
+        # Only `dms` lives in the duxlabs/dms COPR; the rest (dux-greeter,
+        # dux-qt-runtime, dux-search, dux-calendar) come from duxlabs/dux-repo,
+        # enabled transitively as a coprdep of dms.
         - dms
-        - dms-greeter
-        - quickshell-git
-        - danksearch
-        - dankcalendar-git
-        # Dux Files (dfiles), the Dux Shell file manager, from the same
-        # avengemedia/danklinux repo. Its sibling dux-files-git declares Conflicts
-        # (both Provide dfiles), so only one may ever be installed; this takes the
-        # stable, tag-tracked package because a -git build would churn the dnf layer
-        # on every upstream push and nothing here needs master-only code.
-        # Requires (quickshell-git or quickshell) — satisfied above — and pulls gvfs
-        # in as a weak dep, which is what makes trash:// and network shares work.
+        - dux-greeter
+        - dux-qt-runtime
+        - dux-search
+        - dux-calendar
+        # Dux Files (dfiles), the Dux Shell file manager, also from duxlabs/dux-repo.
         # No desktop default is baked: the directory handler and the portal backend
         # stay user-owned (see the conventions in AGENTS.md).
         - dux-files

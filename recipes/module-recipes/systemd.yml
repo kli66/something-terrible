@@ -23,7 +23,7 @@ system:
     - systemd-remount-fs.service
 user:
   enabled:
-    # DankMaterialShell as a systemd user service (enabled via `systemctl --global`).
+    # Dux Modular Shell as a systemd user service (enabled via `systemctl --global`).
     # dms.service ships with the dms package: WantedBy=graphical-session.target and
     # Requisite=graphical-session.target. niri (launched via niri-session /
     # /usr/share/wayland-sessions/niri.desktop) establishes that target, so DMS starts

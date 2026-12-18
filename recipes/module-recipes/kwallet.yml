@@ -1,0 +1,16 @@
+modules:
+  - type: script
+    snippets:
+      - |
+        set -oue pipefail
+        # Keep GNOME Keyring for recovery, but let KWallet handle cold activation.
+        # Review any new activation directives (especially SystemdService) first.
+        service=/usr/share/dbus-1/services/org.freedesktop.secrets.service
+        test -x /usr/bin/ksecretd || { echo 'Missing executable ksecretd' >&2; exit 1; }
+        expected=$(printf '%s\n' '[D-BUS Service]' 'Name=org.freedesktop.secrets' \
+          'Exec=/usr/bin/gnome-keyring-daemon --start --foreground --components=secrets')
+        if [[ $(cat "$service") != "$expected" ]]; then
+          echo "Unexpected Secret Service activation file: $service" >&2
+          exit 1
+        fi
+        sed -i 's|^Exec=.*|Exec=/usr/bin/ksecretd|' "$service"

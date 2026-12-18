@@ -23,6 +23,8 @@ system:
     - systemd-remount-fs.service
 user:
   enabled:
+    # The image drop-in adds niri.service to the packaged PAM helper's install targets.
+    - plasma-kwallet-pam.service
     # Dux Modular Shell as a systemd user service (enabled via `systemctl --global`).
     # dms.service ships with the dms package: WantedBy=graphical-session.target and
     # Requisite=graphical-session.target. niri (launched via niri-session /

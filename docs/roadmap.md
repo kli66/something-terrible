@@ -10,6 +10,8 @@ line per active change, not the source of truth.
 
 ## Tracks
 
+- `docs/changes/archive/2026-12-18-kwallet-integration/` — (landed) Unlock KWallet on niri login and use it for Secret Service. Keep GNOME Keyring for recovery.
+
 - Image DMS drop-in — (landed) Start DMS only when `XDG_CURRENT_DESKTOP=niri`; preserve Plasma sessions.
 - CI publish fix — (landed) Preserve the BlueBuild build environment through Ubuntu 26.04's `sudo-rs`.
 - `docs/changes/archive/2026-11-24-pin-niri-git/` — (landed) niri nightly from `yalter/niri-git`, pinned to one build.
@@ -52,6 +54,7 @@ flowchart TD
     add_skillshare_manager["add-skillshare-manager (proposed)"]
     grok_bot_drift_tripwire["grok-bot-drift-tripwire (landed)"]
     grok_bot_signed_channel["grok-bot-signed-channel (landed)"]
+    kwallet_integration["kwallet-integration (landed)"]
     migrate_dux_runtime["migrate-dux-runtime (landed)"]
     pin_base_image["pin-base-image (landed)"]
     pin_niri_git["pin-niri-git (landed)"]

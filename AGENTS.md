@@ -162,6 +162,9 @@ Each `recipes/module-recipes/*.yml` is one BlueBuild module:
 - **`fonts.yml`** — Nerd Fonts and Google Fonts. The `google-noto-*-cjk-vf-fonts` RPMs in `dnf.yml` provide the combined `Noto * CJK *` families used by `cjk-default.conf`. Do not duplicate them with regional Google Fonts downloads.
 - **`kargs.yml`** — kernel arguments (btrfs zstd compression, `noatime`; amdgpu PSR/DMUB suspend-freeze workaround). Before adding or changing a karg, check `docs/hardware-notes.md` — it has target-hardware diagnostics and general rpm-ostree kargs persistence/stability caveats.
 - **`brew.yml`** — enables Homebrew on the image.
+- **`kwallet.yml`** — selects KWallet for `org.freedesktop.secrets` after RPM installation. The image enables Fedora's `plasma-kwallet-pam.service` for niri login. Keep GNOME Keyring installed for recovery. Run `tests/check-kwallet-install.sh` when changing wallet integration.
+
+**Before rebasing from GNOME Keyring**, back up both wallets and migrate credentials and Flatpak portal keys per user. Verify that each app can read its encrypted data. Keeping GNOME Keyring installed does not migrate its keys. Even `gnome-keyring.portal` uses the shared `org.freedesktop.secrets` name. To select KWallet explicitly, set `org.freedesktop.impl.portal.Secret=kwallet;` in the user's existing `niri-portals.conf`. Never bake credentials, migration scripts or portal preferences into the image.
 
 `files/scripts/example.sh` is upstream template boilerplate, not wired into the build.
 

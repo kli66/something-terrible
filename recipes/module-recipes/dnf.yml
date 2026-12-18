@@ -59,6 +59,12 @@ modules:
         - grim
         # Wayland screen recorder; uses wlr-screencopy and pairs with grim.
         - wf-recorder
+        # KWallet Secret Service integration (see kwallet.yml); gnome-keyring stays
+        # installed for recovery without owning org.freedesktop.secrets activation.
+        - kf6-kwallet
+        - pam-kwallet
+        - socat
+        - gnome-keyring
         - xdg-desktop-portal-kde
         - qt6ct
         - adw-gtk3-theme

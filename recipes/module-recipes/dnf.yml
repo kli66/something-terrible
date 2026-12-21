@@ -54,10 +54,7 @@ modules:
         - xwayland-satellite
         - ImageMagick
         - img2pdf
-        # Wayland screenshot tool; usable from niri with -g geometry or a
-        # compositor-driven region. Paired with DMS's own capture actions.
-        - grim
-        # Wayland screen recorder; uses wlr-screencopy and pairs with grim.
+        # Wayland screen recorder; uses wlr-screencopy.
         - wf-recorder
         # KWallet Secret Service integration (see kwallet.yml); gnome-keyring stays
         # installed for recovery without owning org.freedesktop.secrets activation.

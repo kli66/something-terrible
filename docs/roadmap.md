@@ -38,6 +38,7 @@ line per active change, not the source of truth.
 - `docs/changes/archive/2026-11-09-add-cjk-font-defaults/` — (landed) Image-wide CJK font defaults for host and Flatpak.
 - `docs/changes/archive/2026-10-22-add-proton-pass/` — (landed) Proton Pass desktop app and CLI from Proton's official channel.
 - Screenshot tooling — (landed) `grim` from the Fedora repo added to `dnf.yml`; no new config or service.
+- Screenshot tooling — (landed) Remove the explicit `grim` install in favor of Dux Shell screenshots.
 - zstd sync — (landed) Upgrade `zstd` after `dnf.yml` so its CLI matches `libzstd`; Homebrew's `tar --zstd` extraction fails on a mismatch.
 - Codec sync — (landed) Re-sync RPMFusion `libavcodec-freeworld` with Fedora's ffmpeg stack after `dnf.yml`.
 - Screen recording — (landed) `wf-recorder` from the Fedora repo added to `dnf.yml` next to `grim`.

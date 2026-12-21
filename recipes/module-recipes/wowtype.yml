@@ -1,0 +1,22 @@
+modules:
+  - type: script
+    no-cache: true
+    snippets:
+      - |
+        set -oue pipefail
+
+        # Pinned WowType release; update version, filename and sha256 together.
+        version="0.7.18"
+        sha256="86ac7d3bd861fd89759b5d77d0446452d3a9152a1bc3af6f23afc50dafb3665e"
+        filename="wowtype-${version}-1.fc44.x86_64.rpm"
+        url="https://github.com/Gloridust/WowType/releases/download/v${version}/${filename}"
+
+        rpm_dir="$(mktemp -d)"
+        trap 'rm -rf "${rpm_dir}"' EXIT
+        rpm_file="${rpm_dir}/${filename}"
+        echo "Installing WowType from: ${url}"
+        curl -fsSL --proto '=https' -o "${rpm_file}" "${url}"
+
+        echo "${sha256}  ${rpm_file}" | sha256sum -c -
+        dnf5 install -y "${rpm_file}"
+        dnf5 clean packages

@@ -10,6 +10,8 @@ line per active change, not the source of truth.
 
 ## Tracks
 
+- WowType — (landed) Add the stable WowType 0.7.18 Pinyin input method alongside Fcitx 5 Rime. Users choose which input methods to enable.
+
 - Online accounts — (landed) Add GNOME Online Accounts, its standalone settings app and Evolution Data Server for Hylki and Dux Calendar.
 
 - `docs/changes/archive/2026-12-21-snapper-free-space/` — (landed) Keep home retention responsive to free space without quota scans or automatic quota setup.

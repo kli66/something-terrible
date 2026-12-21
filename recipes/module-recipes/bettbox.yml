@@ -1,19 +1,37 @@
 modules:
   - type: script
+    no-cache: true
     snippets:
       - |
         set -oue pipefail
 
-        # Install Bettbox (pinned v1.20.4, 2026-12-17)
-        # To update: browse https://github.com/appshubcc/Bettbox/releases, copy new RPM URL
-        BETTBOX_URL="https://github.com/appshubcc/Bettbox/releases/download/v1.20.4/Bettbox-1.20.4-linux-amd64.rpm"
-        echo "Installing Bettbox from: ${BETTBOX_URL}"
-        dnf5 install -y "${BETTBOX_URL}"
+        # Track the latest stable Bettbox release.
+        # To update nothing manually: resolve the redirect of releases/latest, require
+        # the full tag URL, then install the matching versioned RPM.
+        release_url="$(curl -fsSI --proto '=https' -o /dev/null -w '%{redirect_url}' https://github.com/appshubcc/Bettbox/releases/latest)"
+        if [[ ! "${release_url}" =~ ^https://github\.com/appshubcc/Bettbox/releases/tag/v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+          echo "Unexpected Bettbox latest release redirect: ${release_url}" >&2
+          exit 1
+        fi
+        version="${BASH_REMATCH[1]}"
+        tag="v${version}"
+        url="https://github.com/appshubcc/Bettbox/releases/download/${tag}/Bettbox-${version}-linux-amd64.rpm"
 
+        # Bettbox 1.20.4 (new deployment) ships mode 0755, and its %posttrans scriptlet runs:
+        # setcap 'cap_net_admin,cap_net_bind_service,cap_net_raw=+ep' /usr/share/Bettbox/BettboxCore
+        # so the old chmod u+s workaround is no longer needed and would cause a permission error.
 
-        
-        # Bettbox 1.20.4 (new deployment) ships mode 0755, and its %posttrans scriptlet runs: setcap 'cap_net_admin,cap_net_bind_service,cap_net_raw=+ep' /usr/share/Bettbox/BettboxCore
-        # so the below workaround is no longer needed, and will lead to permission error
-        # chmod u+s /usr/share/Bettbox/BettboxCore
+        rpm_dir="$(mktemp -d)"
+        trap 'rm -rf "${rpm_dir}"' EXIT
+        rpm_file="${rpm_dir}/Bettbox-${version}-linux-amd64.rpm"
+        echo "Installing Bettbox from: ${url}"
+        curl -fsSL --proto '=https' -o "${rpm_file}" "${url}"
 
-        dnf5 clean packages
+        rpm_info="$(rpm -qp --qf '%{NAME} %{VERSION} %{ARCH}' "${rpm_file}")"
+        if [[ ! "${rpm_info}" =~ ^Bettbox\ ${version//./\\.}(\+[0-9]+)?\ x86_64$ ]]; then
+          echo "Unexpected Bettbox RPM metadata: ${rpm_info}" >&2
+          exit 1
+        fi
+
+        dnf5 install -y "${rpm_file}"
+        dnf5 clean all

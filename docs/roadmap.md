@@ -10,6 +10,10 @@ line per active change, not the source of truth.
 
 ## Tracks
 
+- `docs/changes/archive/2026-12-21-bump-niri-disable-grok-bot/` — (landed) Bump niri to build 11567383 and keep Grok Bot as an inactive module.
+
+- `docs/changes/archive/2026-12-21-track-bettbox-stable/` — (landed) Resolve the latest stable Bettbox amd64 RPM on every image build.
+
 - `docs/changes/archive/2026-12-18-kwallet-integration/` — (landed) Unlock KWallet on niri login and use it for Secret Service. Keep GNOME Keyring for recovery.
 
 - Image DMS drop-in — (landed) Start DMS only when `XDG_CURRENT_DESKTOP=niri`; preserve Plasma sessions.
@@ -52,6 +56,7 @@ flowchart TD
     add_grok_bot["add-grok-bot (landed)"]
     add_proton_pass["add-proton-pass (landed)"]
     add_skillshare_manager["add-skillshare-manager (proposed)"]
+    bump_niri_disable_grok_bot["bump-niri-disable-grok-bot (landed)"]
     grok_bot_drift_tripwire["grok-bot-drift-tripwire (landed)"]
     grok_bot_signed_channel["grok-bot-signed-channel (landed)"]
     kwallet_integration["kwallet-integration (landed)"]
@@ -63,6 +68,7 @@ flowchart TD
     remove_terra_and_editors["remove-terra-and-editors (landed)"]
     snapper_space_cleanup["snapper-space-cleanup (landed)"]
     split_scripts_module["split-scripts-module (landed)"]
+    track_bettbox_stable["track-bettbox-stable (landed)"]
     trim_and_pin_vendored_apps["trim-and-pin-vendored-apps (landed)"]
     add_grok_bot --> grok_bot_drift_tripwire
     add_grok_bot --> grok_bot_signed_channel

@@ -116,9 +116,10 @@ test "${cleanups}" = "dnf5 clean all" || fail "only dnf5 clean all must occur, e
 code_last="$(printf '%s\n' "${code}" | awk 'NF { last = $0 } END { print last }')"
 [[ "${code_last}" == "dnf5 clean all" ]] || fail "dnf5 clean all must be the last executable line of the module"
 
-grok_line="$(awk '/module-recipes\/grok-bot.yml/ { print NR }' "${recipe}")"
-systemd_line="$(awk '/module-recipes\/systemd.yml/ { print NR }' "${recipe}")"
-test -n "${grok_line}" && test -n "${systemd_line}" || fail "missing recipe module entry"
-test "${grok_line}" -lt "${systemd_line}" || fail "grok-bot.yml must precede systemd.yml"
+# --- negative: the dormant vendor module must stay out of the active recipe ----
+if awk '{ sub(/^[[:space:]]+/, ""); if ($0 == "" || $0 ~ /^#/) next; print }' "${recipe}" |
+  grep -Eq '^- from-file:[[:space:]]*module-recipes/grok-bot\.yml([[:space:]]|$)'; then
+  fail "grok-bot.yml must remain absent from the active recipe"
+fi
 
 echo "check-grok-bot-install: OK"

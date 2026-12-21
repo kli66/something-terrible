@@ -17,7 +17,7 @@ awk '/^user:/ {user=1} /^  enabled:/ {enabled=user} /^  (disabled|masked):/ {ena
      $1=="-" && $2=="plasma-kwallet-pam.service" {if (enabled) found=1; else bad=1}
      END {exit !found || bad}' recipes/module-recipes/systemd.yml
 awk '$2=="from-file:" {line[$3]=NR}
-     END {a=line["module-recipes/grok-bot.yml"]; b=line["module-recipes/kwallet.yml"];
+     END {a=line["module-recipes/bettbox.yml"]; b=line["module-recipes/kwallet.yml"];
           exit !(a && a<b && b<line["module-recipes/systemd.yml"])}' recipes/recipe.yml
 
 # Enable the packaged static helper in an isolated root, not the host session.

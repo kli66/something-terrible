@@ -20,7 +20,6 @@ modules:
   - from-file: module-recipes/brew.yml
   - from-file: module-recipes/kargs.yml
   - from-file: module-recipes/bettbox.yml
-  - from-file: module-recipes/grok-bot.yml
   - from-file: module-recipes/kwallet.yml
   - from-file: module-recipes/systemd.yml
   - type: signing

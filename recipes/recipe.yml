@@ -8,8 +8,8 @@ base-image: quay.io/fedora-ostree-desktops/kinoite
 # bumped deliberately. To bump: pick the next 44.<YYYYMMDD>.<n> tag, read its digest with
 #   skopeo inspect --format '{{.Digest}}' docker://quay.io/fedora-ostree-desktops/kinoite:<tag>
 # update the tag and the digest below, then run tests/check-image-pin.sh.
-# Pinned 2026-12-12; digest sha256:17dae28c709b7384cd0c375a84ad13da4f6aec64a99c2b4416a81c09811eff86.
-image-version: 44.20261212.0
+# Pinned 2026-12-20; digest sha256:b37207446156388b955967387c0600b0c3fe886cc92282f07bcdd23882ef4876.
+image-version: 44.20261220.0
 
 modules:
   - from-file: module-recipes/files.yml

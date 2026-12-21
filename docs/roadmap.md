@@ -10,6 +10,8 @@ line per active change, not the source of truth.
 
 ## Tracks
 
+- niri pin — (landed) Update the Fedora 44 nightly to `3158.5e10102d` (COPR build 11561325).
+
 - Image pins — (landed) Refresh Kinoite to `44.20261220.0` and select niri `3148.9f38f682` (COPR build 11551007) instead of `3161.a5920c9c`.
 
 - `docs/changes/archive/2026-12-21-bump-niri-disable-grok-bot/` — (landed) Bump niri to build 11567383 and keep Grok Bot as an inactive module.

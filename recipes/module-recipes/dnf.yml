@@ -80,6 +80,11 @@ modules:
         - dux-qt-runtime
         - dux-search
         - dux-calendar
+        # Share calendars between Hylki and Dux Calendar. The standalone GTK
+        # frontend lets niri users add accounts without GNOME Settings.
+        - gnome-online-accounts
+        - gnome-online-accounts-gtk
+        - evolution-data-server
         # Dux Files (dfiles), the Dux Shell file manager, also from duxlabs/dux-repo.
         # No desktop default is baked: the directory handler and the portal backend
         # stay user-owned (see the conventions in AGENTS.md).

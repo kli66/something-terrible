@@ -10,6 +10,8 @@ line per active change, not the source of truth.
 
 ## Tracks
 
+- Online accounts — (landed) Add GNOME Online Accounts, its standalone settings app and Evolution Data Server for Hylki and Dux Calendar.
+
 - `docs/changes/archive/2026-12-21-snapper-free-space/` — (landed) Keep home retention responsive to free space without quota scans or automatic quota setup.
 
 - niri pin — (landed) Update the Fedora 44 nightly to `3158.5e10102d` (COPR build 11561325).

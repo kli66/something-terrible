@@ -6,7 +6,6 @@
 set -oue pipefail
 
 target="/var/home/.snapshots"
-config="/etc/snapper/configs/home"
 
 if [ ! -e "${target}" ]; then
   # Must be a btrfs *subvolume*, not a plain dir: snapshots do not cross
@@ -21,9 +20,4 @@ if [ ! -e "${target}" ]; then
       || chcon --reference=/var/home "${target}" 2>/dev/null \
       || true
   fi
-fi
-
-# Only let snapper assign a quota group when the config leaves it empty.
-if [ -r "${config}" ] && grep -Eq '^[[:space:]]*QGROUP=""[[:space:]]*$' "${config}"; then
-  snapper -c home setup-quota
 fi

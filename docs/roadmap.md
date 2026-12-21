@@ -10,6 +10,8 @@ line per active change, not the source of truth.
 
 ## Tracks
 
+- `docs/changes/archive/2026-12-21-snapper-free-space/` — (landed) Keep home retention responsive to free space without quota scans or automatic quota setup.
+
 - niri pin — (landed) Update the Fedora 44 nightly to `3158.5e10102d` (COPR build 11561325).
 
 - Image pins — (landed) Refresh Kinoite to `44.20261220.0` and select niri `3148.9f38f682` (COPR build 11551007) instead of `3161.a5920c9c`.
@@ -70,6 +72,7 @@ flowchart TD
     preserve_dnf_metadata["preserve-dnf-metadata (landed)"]
     remove_proton_pass_and_emacs["remove-proton-pass-and-emacs (landed)"]
     remove_terra_and_editors["remove-terra-and-editors (landed)"]
+    snapper_free_space["snapper-free-space (landed)"]
     snapper_space_cleanup["snapper-space-cleanup (landed)"]
     split_scripts_module["split-scripts-module (landed)"]
     track_bettbox_stable["track-bettbox-stable (landed)"]

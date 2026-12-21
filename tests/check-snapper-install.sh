@@ -26,22 +26,31 @@ grep -Fq 'Before=snapper-timeline.timer snapper-cleanup.timer' "${init_unit}" ||
   fail "init unit must run before the snapshot timers"
 grep -Fq '/usr/libexec/snapper-home-init.sh' "${init_unit}" || fail "init unit not wired to script"
 
-# config targets /var/home with the space-aware policy; quota is assigned by Snapper
+# config targets /var/home with the revised space-aware policy
 grep -Fxq 'SNAPPER_CONFIGS="home"' "${registry}" || fail "home config not registered"
 grep -Fxq 'SUBVOLUME="/var/home"' "${conf}" || fail "wrong subvolume"
 grep -Fxq 'FSTYPE="btrfs"' "${conf}" || fail "wrong filesystem type"
-grep -Fxq 'QGROUP=""' "${conf}" || fail "QGROUP must be left empty for Snapper to assign"
-grep -Fxq 'SPACE_LIMIT="0.15"' "${conf}" || fail "SPACE_LIMIT policy changed"
+grep -Fxq 'QGROUP=""' "${conf}" || fail "QGROUP must be left empty"
+grep -Fxq 'SPACE_LIMIT="1.0"' "${conf}" || fail "SPACE_LIMIT must disable MaxUsedLimit"
 grep -Fxq 'FREE_LIMIT="0.20"' "${conf}" || fail "FREE_LIMIT policy changed"
 grep -Fxq 'TIMELINE_CLEANUP="yes"' "${conf}" || fail "timeline cleanup must be enabled"
+grep -Fxq 'TIMELINE_LIMIT_HOURLY="0"' "${conf}" || fail "hourly retention policy changed"
 grep -Fxq 'TIMELINE_LIMIT_DAILY="2-7"' "${conf}" || fail "daily retention policy changed"
 grep -Fxq 'TIMELINE_LIMIT_WEEKLY="1-4"' "${conf}" || fail "weekly retention policy changed"
 
-# The isolated copy redirects these literal paths/commands, so keep them stable.
+# The isolated copy redirects these literal paths, so keep them stable.
 grep -Fq 'target="/var/home/.snapshots"' "${init_script}" || fail "store path changed"
-grep -Fq 'config="/etc/snapper/configs/home"' "${init_script}" || fail "config path changed"
 grep -Fq '/usr/sbin/btrfs' "${init_script}" || fail "btrfs path changed"
-grep -Fq 'snapper -c home setup-quota' "${init_script}" || fail "quota setup command changed"
+
+# Neither the init script nor the unit may manage quotas or rewrite the config.
+init_body="$(sed 's/#.*//' "${init_script}")"
+if grep -Eq '(setup-quota|qgroup|btrfs[[:space:]]+quota|snapper[[:space:]]+-c|config=)' <<< "${init_body}"; then
+  fail "init script must not manage quotas or the snapper config"
+fi
+unit_body="$(sed 's/#.*//' "${init_unit}")"
+if grep -Eq '(setup-quota|qgroup|btrfs[[:space:]]+quota|snapper[[:space:]]+-c)' <<< "${unit_body}"; then
+  fail "init unit must not manage quotas"
+fi
 
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
@@ -59,9 +68,6 @@ EOF
 cat > "${stub}/snapper" <<'EOF'
 #!/usr/bin/env bash
 printf 'snapper %s\n' "$*" >> "$CMD_LOG"
-if [ "$1" = -c ] && [ "$3" = setup-quota ]; then
-  sed -i -E 's/^QGROUP="".*/QGROUP="0\/257"/' "$STUB_CONFIG"
-fi
 EOF
 for cmd in chown chmod chcon; do
   cat > "${stub}/${cmd}" <<'EOF'
@@ -73,10 +79,8 @@ chmod +x "${stub}/btrfs" "${stub}/snapper" "${stub}/chown" "${stub}/chmod" "${st
 
 new_case() {
   local dir="${work}/$1"
-  mkdir -p "${dir}/etc/snapper/configs"
-  cp "${conf}" "${dir}/etc/snapper/configs/home"
+  mkdir -p "${dir}"
   sed -e "s|/var/home|${dir}/home|g" \
-      -e "s|/etc/snapper/configs/home|${dir}/etc/snapper/configs/home|g" \
       -e "s|/usr/sbin/btrfs|${stub}/btrfs|g" \
       "${init_script}" > "${dir}/init.sh"
   printf '%s\n' "${dir}"
@@ -85,33 +89,25 @@ new_case() {
 invoke() {
   local dir="$1"
   : > "${dir}/log"
-  CMD_LOG="${dir}/log" STUB_CONFIG="${dir}/etc/snapper/configs/home" \
-    PATH="${stub}:${PATH}" bash "${dir}/init.sh"
+  CMD_LOG="${dir}/log" PATH="${stub}:${PATH}" bash "${dir}/init.sh"
 }
 
-# Fresh boot creates the store and delegates quota setup, then a repeat is a no-op.
+# Fresh boot creates the store without touching quota or config, then a repeat is a no-op.
 fresh="$(new_case fresh)"
 invoke "${fresh}"
 grep -Fqx "btrfs subvolume create ${fresh}/home/.snapshots" "${fresh}/log" ||
   fail "fresh boot did not create the .snapshots subvolume"
-grep -Fqx 'snapper -c home setup-quota' "${fresh}/log" ||
-  fail "fresh boot did not delegate quota setup to Snapper"
 test -d "${fresh}/home/.snapshots" || fail "fresh boot did not create the store"
+if grep -Fq 'snapper ' "${fresh}/log"; then
+  fail "fresh boot must not invoke snapper or setup quota"
+fi
 invoke "${fresh}"
-test ! -s "${fresh}/log" || fail "repeat boot should not re-run btrfs or setup-quota"
+test ! -s "${fresh}/log" || fail "repeat boot should not re-run btrfs or anything else"
 
-# Existing store with an empty QGROUP must still get quota setup, without recreating it.
+# Existing store is left alone: no recreation and no quota management.
 existing="$(new_case existing)"
 mkdir -p "${existing}/home/.snapshots"
 invoke "${existing}"
-test "$(cat "${existing}/log")" = 'snapper -c home setup-quota' ||
-  fail "existing store with empty QGROUP should only delegate quota setup"
-
-# Existing store with a configured QGROUP is left alone.
-configured="$(new_case configured)"
-mkdir -p "${configured}/home/.snapshots"
-sed -i 's/^QGROUP=""$/QGROUP="0\/257"/' "${configured}/etc/snapper/configs/home"
-invoke "${configured}"
-test ! -s "${configured}/log" || fail "configured host should not run btrfs or setup-quota"
+test ! -s "${existing}/log" || fail "existing store should not run btrfs or quota setup"
 
 echo "check-snapper-install: OK"

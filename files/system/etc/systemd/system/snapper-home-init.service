@@ -1,5 +1,5 @@
 [Unit]
-Description=Initialize snapper .snapshots and quota for /var/home
+Description=Initialize snapper .snapshots store for /var/home
 Documentation=man:snapper(8)
 # /var/home must be mounted first; run before the snapshot timers act on it.
 After=local-fs.target

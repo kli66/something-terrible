@@ -17,11 +17,12 @@ SUBVOLUME="/var/home"
 # filesystem type
 FSTYPE="btrfs"
 
-# snapper-home-init.service lets Snapper assign a filesystem-local quota group.
+# Quota groups are not set up by this image; leave empty.
 QGROUP=""
 
-# Cleanup targets, not hard quotas: snapshot usage and filesystem free space.
-SPACE_LIMIT="0.15"
+# Cleanup thresholds, not hard quotas: snapshot usage and filesystem free space.
+# Snapper 0.13 disables the space limit at 1.0, so retention is time-based.
+SPACE_LIMIT="1.0"
 FREE_LIMIT="0.20"
 
 # users/groups allowed to operate on this config (and browse .snapshots)

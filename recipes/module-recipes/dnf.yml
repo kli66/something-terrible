@@ -8,6 +8,7 @@ modules:
         # niri's nightly (tracks main). Fedora's stable niri lags the DMS/Dux
         # stack; the package entry below pins one nightly revision.
         - yalter/niri-git
+        - bazzite-org/webapp-manager
     group-install:
       packages:
         - multimedia
@@ -82,6 +83,9 @@ modules:
         - gnome-online-accounts
         - gnome-online-accounts-gtk
         - evolution-data-server
+        # WebApp Manager creates per-site browser apps. Its Chrome profile
+        # setup is user-owned (see AGENTS.md desktop conventions).
+        - webapp-manager
         # Dux Files (dfiles), the Dux Shell file manager, also from duxlabs/dux-repo.
         # No desktop default is baked: the directory handler and the portal backend
         # stay user-owned (see the conventions in AGENTS.md).

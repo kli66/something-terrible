@@ -10,6 +10,8 @@ line per active change, not the source of truth.
 
 ## Tracks
 
+- Web apps — (landed) Install WebApp Manager from the Bazzite COPR. Keep Chrome Flatpak profile access and app selection per user.
+
 - WowType — (landed) Add the stable WowType 0.7.18 Pinyin input method alongside Fcitx 5 Rime. Users choose which input methods to enable.
 
 - Online accounts — (landed) Add GNOME Online Accounts, its standalone settings app and Evolution Data Server for Hylki and Dux Calendar.

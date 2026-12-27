@@ -46,7 +46,7 @@ line per active change, not the source of truth.
 - zstd sync — (landed) Upgrade `zstd` after `dnf.yml` so its CLI matches `libzstd`; Homebrew's `tar --zstd` extraction fails on a mismatch.
 - Codec sync — (landed) Re-sync RPMFusion `libavcodec-freeworld` with Fedora's ffmpeg stack after `dnf.yml`.
 - Screen recording — (landed) `wf-recorder` from the Fedora repo added to `dnf.yml` next to `grim`.
-- Metapi — (landed) Per-user install only; the image bakes no metapi Quadlet.
+- Metapi — (landed) Retired the per-user installation and its Quadlet exclusion test. The image ships no Metapi Quadlet.
 - `docs/changes/archive/2026-12-17-trim-and-pin-vendored-apps/` — (landed) Remove CC Switch, Chipmunk, AgentsView and Bitwarden; pin stable Bettbox and Grok Bot releases.
 - CI build path — (landed) Return to BlueBuild's default build without rechunking or the sudoers workaround.
 - CJK fonts — (landed) Use Fedora's combined Noto CJK families without downloading regional Google Fonts subsets.

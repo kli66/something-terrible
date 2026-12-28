@@ -10,6 +10,8 @@ line per active change, not the source of truth.
 
 ## Tracks
 
+- `docs/changes/archive/2026-12-28-silverblue-44/` — (landed) Use Silverblue 44 and GNOME Keyring while keeping niri and DMS primary.
+
 - Web apps — (landed) Install WebApp Manager from the Bazzite COPR. Keep Chrome Flatpak profile access and app selection per user.
 
 - WowType — (landed) Add the stable WowType 0.7.18 Pinyin input method alongside Fcitx 5 Rime. Users choose which input methods to enable.
@@ -79,6 +81,7 @@ flowchart TD
     preserve_dnf_metadata["preserve-dnf-metadata (landed)"]
     remove_proton_pass_and_emacs["remove-proton-pass-and-emacs (landed)"]
     remove_terra_and_editors["remove-terra-and-editors (landed)"]
+    silverblue_44["silverblue-44 (landed)"]
     snapper_free_space["snapper-free-space (landed)"]
     snapper_space_cleanup["snapper-space-cleanup (landed)"]
     split_scripts_module["split-scripts-module (landed)"]
@@ -86,5 +89,7 @@ flowchart TD
     trim_and_pin_vendored_apps["trim-and-pin-vendored-apps (landed)"]
     add_grok_bot --> grok_bot_drift_tripwire
     add_grok_bot --> grok_bot_signed_channel
+    kwallet_integration --> silverblue_44
+    pin_base_image --> silverblue_44
 ```
 <!-- END GENERATED DAG -->

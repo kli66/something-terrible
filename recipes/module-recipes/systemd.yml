@@ -15,7 +15,8 @@ system:
     # shipped from the image on rebase, so this cannot be a files/system copy.
     - flatpak-cjk-fontconfig.service
   disabled:
-    - plasmalogin.service
+    # Silverblue ships GDM; keep greetd as the only display manager.
+    - gdm.service
   masked:
     # Mask systemd-remount-fs.service to prevent boot failures on Fedora Atomic 42+
     # This service fails when trying to reconfigure composefs overlay mounts
@@ -23,14 +24,12 @@ system:
     - systemd-remount-fs.service
 user:
   enabled:
-    # The image drop-in adds niri.service to the packaged PAM helper's install targets.
-    - plasma-kwallet-pam.service
     # Dux Modular Shell as a systemd user service (enabled via `systemctl --global`).
     # dms.service ships with the dms package: WantedBy=graphical-session.target and
     # Requisite=graphical-session.target. niri (launched via niri-session /
     # /usr/share/wayland-sessions/niri.desktop) establishes that target, so DMS starts
     # with the niri session and restarts on crash (Restart=on-failure). The image
-    # drop-in restricts startup to XDG_CURRENT_DESKTOP=niri, excluding Plasma.
+    # drop-in restricts startup to XDG_CURRENT_DESKTOP=niri, excluding KDE and GNOME.
     # The Requisite guard keeps it from starting in the greeter's bare-niri session.
     # IMPORTANT: because DMS is started by systemd here, the niri config must NOT also
     # `spawn "dms" "run"` — that would launch DMS twice. Niri startup/keybinds live in the

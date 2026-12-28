@@ -49,9 +49,57 @@ fi
 
 grep -Eq "^[[:space:]]*-[[:space:]]+adw-gtk3-theme\$" "${dnf_recipe}"
 
-# --- DMS runs as a systemd user service (bound to graphical-session.target via niri) ---
-grep -Eq "^[[:space:]]*-[[:space:]]+dms\.service\$" "${systemd_recipe}"
-awk '/^user:/{u=1} u&&/enabled:/{e=1} e&&/-[[:space:]]+dms\.service/{found=1} END{exit !found}' "${systemd_recipe}" || {
+# Exact top-level YAML scope lookup (section: key: list item).
+scope_contains() {
+  awk -v unit="$1" -v section="$2" -v key="$3" '
+    /^[^[:space:]#]/ {
+      top = $1
+      sub(/:$/, "", top)
+      sec = ""
+      next
+    }
+    /^[[:space:]]+[^[:space:]#][^:]*:/ {
+      if (top == section) {
+        gsub(/^[[:space:]]+/, "", $0)
+        sec = $1
+        sub(/:$/, "", sec)
+      }
+      next
+    }
+    /^[[:space:]]*-[[:space:]]+/ {
+      if (top == section && sec == key) {
+        line = $0
+        sub(/^[[:space:]]*-[[:space:]]+/, "", line)
+        sub(/[[:space:]]*(#.*)?$/, "", line)
+        if (line == unit) found = 1
+      }
+    }
+    END { exit !found }
+  ' "$4"
+}
+
+# --- login manager and DMS service scopes ---
+scope_contains greetd.service system enabled "${systemd_recipe}" || {
+  echo "greetd.service must be under the systemd 'system: enabled:' scope" >&2
+  exit 1
+}
+scope_contains gdm.service system disabled "${systemd_recipe}" || {
+  echo "gdm.service must be under the systemd 'system: disabled:' scope" >&2
+  exit 1
+}
+if scope_contains gdm.service system enabled "${systemd_recipe}"; then
+  echo "gdm.service must not be enabled under the system scope" >&2
+  exit 1
+fi
+if grep -Eq "^[[:space:]]*-[[:space:]]+plasmalogin\.service\$" "${systemd_recipe}"; then
+  echo "plasmalogin.service should be replaced by disabled gdm.service" >&2
+  exit 1
+fi
+if grep -Eq "^[[:space:]]*-[[:space:]]+plasma-kwallet-pam\.service\$" "${systemd_recipe}"; then
+  echo "plasma-kwallet-pam.service must not be enabled by the image" >&2
+  exit 1
+fi
+scope_contains dms.service user enabled "${systemd_recipe}" || {
   echo "dms.service must be under the systemd 'user: enabled:' scope" >&2
   exit 1
 }
@@ -64,11 +112,13 @@ printf '[Service]\nExecStart=/usr/bin/true\n' > "${dms_test_dir}/dms.service"
 cp "${dms_dropin}" "${dms_test_dir}/dms.service.d/override.conf"
 env SYSTEMD_UNIT_PATH="${dms_test_dir}" XDG_CURRENT_DESKTOP=niri \
   systemd-analyze --user --unit=dms.service condition
-if env SYSTEMD_UNIT_PATH="${dms_test_dir}" XDG_CURRENT_DESKTOP=KDE \
-  systemd-analyze --user --unit=dms.service condition; then
-  echo "dms.service must not start in Plasma" >&2
-  exit 1
-fi
+for desktop in KDE GNOME; do
+  if env SYSTEMD_UNIT_PATH="${dms_test_dir}" XDG_CURRENT_DESKTOP="${desktop}" \
+    systemd-analyze --user --unit=dms.service condition; then
+    echo "dms.service must not start in ${desktop}" >&2
+    exit 1
+  fi
+done
 if env -u XDG_CURRENT_DESKTOP SYSTEMD_UNIT_PATH="${dms_test_dir}" \
   systemd-analyze --user --unit=dms.service condition; then
   echo "dms.service must not start without a desktop identity" >&2

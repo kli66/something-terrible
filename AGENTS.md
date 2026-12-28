@@ -132,7 +132,7 @@ The final commit uses a Conventional Commits header limited to 50 characters, bo
 
 ## Project: what this is
 
-A [BlueBuild](https://blue-build.org/) recipe that builds a personal, signed Fedora **Kinoite 44** (atomic/ostree) OS image, published to `ghcr.io/kli66/something-terrible`. There is no application code — the "source" is declarative YAML describing packages, fonts, files, kernel args, and systemd state baked into the image at build time. The desktop is a **niri** (Wayland) + KDE-portal setup with `greetd`/`tuigreet` login and `fcitx5`/rime input.
+A [BlueBuild](https://blue-build.org/) recipe for a personal, signed Fedora **Silverblue 44** (atomic/ostree) OS image, published to `ghcr.io/kli66/something-terrible`. The YAML defines packages, fonts, files, kernel arguments and systemd state. The primary desktop is **niri + DMS** with `greetd`, Dux Greeter and `fcitx5`/Rime. GNOME is the fallback session.
 
 ## Build & test
 
@@ -159,13 +159,17 @@ Each `recipes/module-recipes/*.yml` is one BlueBuild module:
   - **Grok Bot** (`grok-bot.yml`) — retained for reuse, not included in the image. The module pins the stable x86_64 version-release from the vendor's signed yum repository. Keep the key hash, metadata and RPM signature checks, installed version and architecture checks, and repository cleanup. `tests/check-grok-bot-install.sh` guards the module and its exclusion.
   For Grok Bot, match the stable channel to the signed RPM and refresh `Last validated`. Review key rotations separately and update the key hash and fingerprint together.
 - **`files.yml`** — copies `files/system/` onto the image root (`/`). So `files/system/etc/greetd/config.toml` lands at `/etc/greetd/config.toml`. Add baked-in config here. The CJK defaults use this path: the shared rules live under `/usr/share/fonts/cjk-defaults/` (visible to Flatpak at `/run/host/fonts/cjk-defaults/`) and the host include is `/etc/fonts/conf.d/99-cjk-default.conf`.
-- **`systemd.yml`** — declares `enabled`/`disabled`/`masked` units (e.g. enables `greetd`, disables `plasmalogin`, masks `systemd-remount-fs` to avoid a known Atomic 42+ boot failure). `flatpak-cjk-fontconfig.service` is a first-boot seed rather than a `files/system/var` copy because `/var/lib/flatpak` is machine-local.
+- **`systemd.yml`** — enables `greetd`, disables `gdm` and masks `systemd-remount-fs` to avoid a known Atomic 42+ boot failure. `flatpak-cjk-fontconfig.service` is a first-boot seed rather than a `files/system/var` copy because `/var/lib/flatpak` is machine-local.
 - **`fonts.yml`** — Nerd Fonts and Google Fonts. The `google-noto-*-cjk-vf-fonts` RPMs in `dnf.yml` provide the combined `Noto * CJK *` families used by `cjk-default.conf`. Do not duplicate them with regional Google Fonts downloads.
 - **`kargs.yml`** — kernel arguments (btrfs zstd compression, `noatime`; amdgpu PSR/DMUB suspend-freeze workaround). Before adding or changing a karg, check `docs/hardware-notes.md` — it has target-hardware diagnostics and general rpm-ostree kargs persistence/stability caveats.
 - **`brew.yml`** — enables Homebrew on the image.
-- **`kwallet.yml`** — selects KWallet for `org.freedesktop.secrets` after RPM installation. The image enables Fedora's `plasma-kwallet-pam.service` for niri login. Keep GNOME Keyring installed for recovery. Run `tests/check-kwallet-install.sh` when changing wallet integration.
+- **Secret Service** — keep Fedora's GNOME Keyring activation and `gnome-keyring-pam` for password login through `greetd`. Run `tests/check-gnome-keyring-install.sh` when changing this integration.
 
-**Before rebasing from GNOME Keyring**, back up both wallets and migrate credentials and Flatpak portal keys per user. Verify that each app can read its encrypted data. Keeping GNOME Keyring installed does not migrate its keys. Even `gnome-keyring.portal` uses the shared `org.freedesktop.secrets` name. To select KWallet explicitly, set `org.freedesktop.impl.portal.Secret=kwallet;` in the user's existing `niri-portals.conf`. Never bake credentials, migration scripts or portal preferences into the image.
+**Before rebasing from Kinoite**, retain a rollback deployment. Quit Zen and back up `~/.var/app/app.zen_browser.zen/.zen/` to protected storage. Back up both credential stores. Migrate required credentials and Flatpak portal keys per user while KWallet remains accessible. Changing providers does not transfer keys. Never bake credentials, migration scripts or portal preferences into the image.
+
+At cutover, replace `org.freedesktop.impl.portal.Secret=kwallet;` with `org.freedesktop.impl.portal.Secret=gnome-keyring;` in the user's `niri-portals.conf`. Retire per-user `plasma-kwallet-pam.service` links and drop-ins. In niri, replace `kde` with `qt6ct` for `QT_QPA_PLATFORMTHEME` and `QT_QPA_PLATFORMTHEME_QT6`. Remove `XDG_MENU_PREFIX "plasma-"`. Leave GNOME's environment alone.
+
+Before retiring the rollback deployment, test a docked cold boot and both sessions. Check keyring unlock with password login, Zen workspaces, tabs and authenticated sessions, Proton Pass, Remmina, Rime and screen sharing.
 
 `files/scripts/example.sh` is upstream template boilerplate, not wired into the build.
 

@@ -10,7 +10,7 @@ fail() {
 
 [[ -f "${recipe}" ]] || fail "missing ${recipe}"
 
-grep -Fq "base-image: quay.io/fedora-ostree-desktops/kinoite" "${recipe}" \
+grep -Fxq "base-image: quay.io/fedora-ostree-desktops/silverblue" "${recipe}" \
   || fail "unexpected base-image"
 
 version="$(awk '/^image-version:[[:space:]]/ { sub(/^image-version:[[:space:]]*/, ""); print; exit }' "${recipe}")"

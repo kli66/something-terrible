@@ -57,13 +57,9 @@ modules:
         - img2pdf
         # Wayland screen recorder; uses wlr-screencopy.
         - wf-recorder
-        # KWallet Secret Service integration (see kwallet.yml); gnome-keyring stays
-        # installed for recovery without owning org.freedesktop.secrets activation.
-        - kf6-kwallet
-        - pam-kwallet
-        - socat
+        # GNOME Keyring provides Secret Service activation; PAM unlocks it on login.
         - gnome-keyring
-        - xdg-desktop-portal-kde
+        - gnome-keyring-pam
         - qt6ct
         - adw-gtk3-theme
         - greetd

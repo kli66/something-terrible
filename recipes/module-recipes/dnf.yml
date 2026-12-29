@@ -25,6 +25,7 @@ modules:
         - distrobox
         - podman-docker
         - podman-compose
+        - tailscale
         - fcitx5
         - fcitx5-rime
         - fcitx5-chinese-addons

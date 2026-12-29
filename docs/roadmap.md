@@ -10,6 +10,8 @@ line per active change, not the source of truth.
 
 ## Tracks
 
+- Tailscale — (landed) Install Fedora’s Tailscale package and start `tailscaled` at boot. Enroll each machine separately and leave the tray optional per user.
+
 - `docs/changes/archive/2026-12-28-silverblue-44/` — (landed) Use Silverblue 44 and GNOME Keyring while keeping niri and DMS primary.
 
 - Web apps — (landed) Install WebApp Manager from the Bazzite COPR. Keep Chrome Flatpak profile access and app selection per user.
